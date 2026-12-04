@@ -1,0 +1,294 @@
+:root {
+  --blog-bg: #141517;
+  --text-white: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.45);
+  --border-line: rgba(255, 255, 255, 0.15);
+  --font-stack: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+body.blog-archive-body,
+body.single-article-body {
+  background-color: var(--blog-bg);
+  color: var(--text-white);
+  font-family: var(--font-stack);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+/* LISTADO DEL BLOG */
+.blog-main-wrapper {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 180px 5vw 120px;
+}
+
+.blog-header-section {
+  margin-bottom: 70px;
+}
+
+.blog-main-title {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  margin: 16px 0 40px;
+  line-height: 1.05;
+}
+
+.blog-categories-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cat-pill {
+  background: transparent;
+  border: 1px solid var(--border-line);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 8px 20px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cat-pill:hover,
+.cat-pill.active {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.blog-articles-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.blog-post-row {
+  border-top: 1px solid var(--border-line);
+  transition: opacity 0.35s ease;
+}
+
+.blog-post-row:last-child {
+  border-bottom: 1px solid var(--border-line);
+}
+
+.blog-post-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 42px 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.4s var(--ease);
+}
+
+.blog-post-meta-left {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  min-width: 240px;
+}
+
+.blog-post-year {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.blog-post-cat {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.blog-post-title {
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  flex: 1;
+  margin: 0 40px;
+  line-height: 1.25;
+}
+
+.blog-post-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.blog-read-time {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.blog-arrow {
+  font-size: 1.5rem;
+  opacity: 0.35;
+  transition: transform 0.4s var(--ease), opacity 0.3s ease;
+}
+
+.blog-post-row:hover .blog-post-link {
+  transform: translateX(16px);
+}
+
+.blog-post-row:hover .blog-arrow {
+  opacity: 1;
+  transform: translate(4px, -4px);
+}
+
+.blog-articles-list:hover .blog-post-row:not(:hover) {
+  opacity: 0.3;
+}
+
+/* ARTÍCULO INDIVIDUAL */
+.reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: #ffffff;
+  width: 0%;
+  z-index: 1000;
+  transition: width 0.1s ease;
+}
+
+.single-article-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 170px 6vw 120px;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin-bottom: 30px;
+  transition: color 0.2s ease;
+}
+
+.back-link:hover {
+  color: #ffffff;
+}
+
+.article-meta-tags {
+  display: flex;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.article-meta-tags a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.article-main-title {
+  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin-bottom: 50px;
+}
+
+.article-content-flow {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 300;
+}
+
+.article-content-flow p {
+  margin-bottom: 28px;
+}
+
+.article-content-flow h2, 
+.article-content-flow h3 {
+  color: #ffffff;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 48px 0 20px;
+}
+
+.article-content-flow blockquote {
+  border-left: 2px solid #ffffff;
+  padding-left: 24px;
+  margin: 40px 0;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  color: #ffffff;
+  font-style: italic;
+}
+
+.article-footer-author {
+  margin-top: 80px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border-line);
+}
+
+.author-name {
+  font-size: 1.1rem;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.author-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Bloques de código para artículos técnicos en single.php */
+.article-content-flow pre {
+  background-color: #0b0c0e;
+  border: 1px solid var(--border-line);
+  border-radius: 8px;
+  padding: 24px;
+  overflow-x: auto;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 32px 0;
+  color: #e6edf3;
+}
+
+.article-content-flow code {
+  font-family: inherit;
+}
+
+/* -------------------------------------------------------------
+   Embeds y Videos Responsivos en Artículos (single.php)
+------------------------------------------------------------- */
+
+/* 1. Contenedores de bloques de video de Gutenberg */
+.article-content-flow .wp-block-embed,
+.article-content-flow figure.wp-block-embed-youtube,
+.article-content-flow .wp-block-video {
+  width: 100%;
+  max-width: 100%;
+  margin: 40px 0;
+  clear: both;
+}
+
+/* 2. El iframe o video en sí mismo */
+.article-content-flow iframe,
+.article-content-flow video,
+.article-content-flow .wp-block-embed__wrapper iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block;
+  border-radius: 8px; /* Bordes suaves acordes al diseño */
+  aspect-ratio: 16 / 9; /* Mantiene la proporción panorámica sin deformar */
+  height: auto !important;
+  border: 0;
+}
+
+/* 3. Evitar márgenes sobrantes que orillan la figura */
+.article-content-flow figure {
+  margin-left: 0;
+  margin-right: 0;
+}

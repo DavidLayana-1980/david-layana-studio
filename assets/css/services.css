@@ -1,0 +1,420 @@
+:root {
+  --hero-bg: #8c8f94;
+  --dark-bg: #141517;
+  --text-white: #ffffff;
+  --text-dim-white: rgba(255, 255, 255, 0.85);
+  --border-subtle: rgba(255, 255, 255, 0.18);
+  --font-stack: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease-snellenberg: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--hero-bg);
+  color: var(--text-white);
+  font-family: var(--font-stack);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* =========================================
+   PRELOADER (SALUDOS MULTILINGÜES)
+   ========================================= */
+.preloader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--dark-bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.preloader-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #ffffff;
+  font-size: clamp(2.4rem, 4.5vw, 4rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.preloader-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* =========================================
+   HEADER (ENCABEZADOS CON 1-2 PUNTOS MÁS DE TAMAÑO)
+   ========================================= */
+.site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 42px 4.5vw;
+  z-index: 100;
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-white);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.main-nav {
+  display: flex;
+  gap: 40px;
+}
+
+.nav-item {
+  text-decoration: none;
+  color: var(--text-white);
+  font-size: 1.18rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  opacity: 0.95;
+  transition: opacity 0.25s ease;
+}
+
+.nav-item:hover {
+  opacity: 0.55;
+}
+
+/* =========================================
+   HERO SECTION (ALINEACIÓN EXACTA DE COLUMNAS)
+   ========================================= */
+.hero-section {
+  position: relative;
+  height: 100vh;
+  min-height: 720px;
+  background-color: var(--hero-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.hero-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 4.5vw;
+  max-width: 1800px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+/* =========================================
+   HERO LOCATION PILL (ESTILO SNELLENBERG)
+   ========================================= */
+.hero-location-pill {
+  position: absolute;
+  left: 0;
+  top: 48%;
+  transform: translateY(-50%);
+  background: #1c1d20;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.1rem 1.2rem 1.1rem 2.8rem;
+  border-radius: 0 100px 100px 0;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.loc-text {
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Círculo del globo proporcional con rotación restaurada */
+.globe-icon {
+  width: 74px;
+  height: 74px;
+  background: #888888;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.globe-svg {
+  width: 32px;
+  height: 32px;
+  stroke: #ffffff;
+  animation: rotateGlobe 10s linear infinite; /* Animación restaurada */
+}
+
+@keyframes rotateGlobe {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Rol / Tagline (Mismo eje vertical que Located) */
+.hero-role-wrap {
+  position: absolute;
+  right: 4.5vw;
+  top: 48%;
+  transform: translateY(-50%);
+  text-align: left;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.hero-arrow {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  color: var(--text-white);
+}
+
+.hero-role {
+  font-size: clamp(1.9rem, 2.7vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--text-white);
+}
+
+/* Retrato Centrado */
+.hero-portrait-wrapper {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(480px, 58vw, 880px);
+  height: 94vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hero-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+/* Marquesina Gigante */
+.hero-slider-wrap {
+  position: absolute;
+  bottom: 4vh;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  z-index: 10;
+  pointer-events: none;
+  padding-bottom: 30px;
+}
+
+.hero-slider {
+  display: flex;
+  width: fit-content;
+  will-change: transform;
+}
+
+.slider-text {
+  font-size: clamp(6.5rem, 16vw, 15rem);
+  font-weight: 400;
+  color: #ffffff;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  padding-right: 50px;
+}
+
+/* =========================================
+   SECCIÓN SERVICIOS
+   ========================================= */
+.work-section {
+  background-color: var(--dark-bg);
+  color: #ffffff;
+  padding: 140px 5vw;
+  position: relative;
+  z-index: 30;
+}
+
+.work-container {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.work-header {
+  margin-bottom: 70px;
+}
+
+.label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.5);
+  display: block;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.service-item {
+  border-top: 1px solid var(--border-subtle);
+  transition: opacity 0.35s ease;
+}
+
+.service-item:last-child {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.service-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 44px 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.4s var(--ease-snellenberg);
+}
+
+.service-content-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  margin-right: 50px;
+}
+
+.service-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+}
+
+.service-num {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.service-name {
+  font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  transition: transform 0.4s var(--ease-snellenberg);
+}
+
+.service-category {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.service-arrow {
+  font-size: 1.8rem;
+  opacity: 0.35;
+  transition:
+    transform 0.4s var(--ease-snellenberg),
+    opacity 0.3s ease;
+}
+
+.service-item:hover .service-link {
+  transform: translateX(18px);
+}
+
+.service-item:hover .service-arrow {
+  opacity: 1;
+  transform: translate(6px, -6px);
+}
+
+.services-list:hover .service-item:not(:hover) {
+  opacity: 0.3;
+}
+
+/* Modal Flotante */
+.modal-preview-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 380px;
+  height: 250px;
+  border-radius: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0;
+  transform: scale(0);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal-preview-slider {
+  width: 100%;
+  height: calc(250px * 3);
+  position: relative;
+}
+
+.modal-media-item {
+  width: 380px;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.modal-media-item:nth-child(1) {
+  background: linear-gradient(135deg, #1d2671, #c33764);
+}
+.modal-media-item:nth-child(2) {
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+}
+.modal-media-item:nth-child(3) {
+  background: linear-gradient(135deg, #141e30, #243b55);
+}
