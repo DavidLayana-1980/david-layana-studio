@@ -63,18 +63,6 @@ add_action('after_setup_theme', function () {
     add_theme_support('post-thumbnails');
 });
 
-// Forzar enrutamiento limpio para la plantilla single-work.php del CPT work
-add_filter('single_template', function ($template) {
-    global $post;
-    if ($post && $post->post_type === 'work') {
-        $custom_template = get_template_directory() . '/single-work.php';
-        if (file_exists($custom_template)) {
-            return $custom_template;
-        }
-    }
-    return $template;
-});
-
 // Meta Box Nativo: Datos del Proyecto
 add_action('add_meta_boxes', function () {
     add_meta_box(
@@ -189,7 +177,7 @@ add_action('save_post_work', function (int $post_id) {
 });
 
 add_action('wp_enqueue_scripts', function () {
-    $version = '3.3.1';
+    $version = '3.3.2';
 
     wp_enqueue_style(
         'studio-services',
