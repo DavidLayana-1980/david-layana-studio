@@ -34,24 +34,38 @@
             color: #ffffff;
         }
 
-        .live-site-orb {
+        /* Contenedor principal de la cabecera del artículo para alinear el orbe a la derecha */
+        .article-hero-header {
+            position: relative;
+            padding-right: 180px;
+            /* Espacio reservado para el orbe flotante */
+        }
+
+        /* Orbe flotante fijo a la derecha que acompaña en el scroll */
+        .live-site-orb-floating {
+            position: fixed;
+            top: 160px;
+            right: 60px;
+            z-index: 99999;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 150px;
-            height: 150px;
+            width: 140px;
+            height: 140px;
             border-radius: 50%;
             background-color: #455ce9;
             color: #ffffff;
             text-decoration: none;
-            font-size: 1rem;
-            font-weight: 400;
+            font-size: 0.95rem;
+            font-weight: 500;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
             transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1), background-color 0.3s ease;
         }
 
-        .live-site-orb:hover {
-            transform: scale(1.08);
+        .live-site-orb-floating:hover {
+            transform: scale(1.1);
             background-color: #334bd3;
+            color: #ffffff;
         }
 
         .work-challenge-box {
@@ -77,7 +91,7 @@
             color: rgba(255, 255, 255, 0.8);
         }
 
-        /* Estilo para la galería secundaria en cuadrícula (Grid de capturas) */
+        /* Cuadrícula automática para la galería secundaria */
         .work-secondary-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -90,7 +104,7 @@
             overflow: hidden;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            transition: transform 0.3s ease;
+            transition: transform 0.30s ease;
         }
 
         .work-grid-item:hover {
@@ -104,6 +118,20 @@
             display: block;
         }
 
+        @media (max-width: 1024px) {
+            .article-hero-header {
+                padding-right: 0;
+            }
+
+            .live-site-orb-floating {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-top: 24px;
+                display: inline-flex;
+            }
+        }
+
         @media (max-width: 768px) {
             .work-meta-columns {
                 grid-template-columns: 1fr;
@@ -111,11 +139,6 @@
 
             .work-secondary-grid {
                 grid-template-columns: 1fr;
-            }
-
-            .live-site-orb {
-                width: 120px;
-                height: 120px;
             }
         }
     </style>
@@ -152,17 +175,16 @@
     ?>
             <article class="single-article-container">
                 <header class="article-hero-header">
+                    <!-- Botón flotante fijo al lado derecho que acompaña en el scroll -->
+                    <?php if ($live_url) : ?>
+                        <a href="<?php echo esc_url($live_url); ?>" target="_blank" rel="noopener noreferrer" class="live-site-orb-floating">
+                            Live site ↗
+                        </a>
+                    <?php endif; ?>
+
                     <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="back-link">← Volver a Work</a>
 
-                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px;">
-                        <h1 class="article-main-title" style="margin-bottom:0;"><?php the_title(); ?></h1>
-
-                        <?php if ($live_url) : ?>
-                            <a href="<?php echo esc_url($live_url); ?>" target="_blank" rel="noopener noreferrer" class="live-site-orb">
-                                Live site ↗
-                            </a>
-                        <?php endif; ?>
-                    </div>
+                    <h1 class="article-main-title" style="margin-bottom:0;"><?php the_title(); ?></h1>
 
                     <!-- Columnas de Metadatos -->
                     <div class="work-meta-columns">
@@ -204,7 +226,7 @@
                     </section>
                 <?php endif; ?>
 
-                <!-- Narrativa libre si deseas escribir algo más -->
+                <!-- Narrativa libre -->
                 <div class="article-content-flow">
                     <?php the_content(); ?>
                 </div>
@@ -217,13 +239,13 @@
 
                     if (!empty($gallery_urls)) :
                 ?>
-                    <div class="work-secondary-grid">
-                        <?php foreach ($gallery_urls as $img_url) : ?>
-                            <div class="work-grid-item">
-                                <img src="<?php echo esc_url($img_url); ?>" alt="Detalle del proyecto">
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
+                        <div class="work-secondary-grid">
+                            <?php foreach ($gallery_urls as $img_url) : ?>
+                                <div class="work-grid-item">
+                                    <img src="<?php echo esc_url($img_url); ?>" alt="Detalle del proyecto">
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
                 <?php
                     endif;
                 endif;
