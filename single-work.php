@@ -77,8 +77,39 @@
             color: rgba(255, 255, 255, 0.8);
         }
 
+        /* Estilo para la galería secundaria en cuadrícula (Grid de capturas) */
+        .work-secondary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin: 48px 0;
+        }
+
+        .work-grid-item {
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: transform 0.3s ease;
+        }
+
+        .work-grid-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .work-grid-item img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+
         @media (max-width: 768px) {
             .work-meta-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .work-secondary-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -110,13 +141,14 @@
     </header>
 
     <?php if (have_posts()) : while (have_posts()) : the_post();
-            $client    = get_post_meta(get_the_ID(), '_work_client', true) ?: get_the_title();
-            $role      = get_post_meta(get_the_ID(), '_work_role', true) ?: 'Design & Development';
-            $location  = get_post_meta(get_the_ID(), '_work_location', true) ?: 'Ecuador';
-            $year      = get_post_meta(get_the_ID(), '_work_year', true) ?: get_the_date('Y');
-            $live_url  = get_post_meta(get_the_ID(), '_work_live_url', true);
-            $challenge = get_post_meta(get_the_ID(), '_work_challenge', true);
-            $tags      = get_the_terms(get_the_ID(), 'work_tag');
+            $client      = get_post_meta(get_the_ID(), '_work_client', true) ?: get_the_title();
+            $role        = get_post_meta(get_the_ID(), '_work_role', true) ?: 'Design & Development';
+            $location    = get_post_meta(get_the_ID(), '_work_location', true) ?: 'Ecuador';
+            $year        = get_post_meta(get_the_ID(), '_work_year', true) ?: get_the_date('Y');
+            $live_url    = get_post_meta(get_the_ID(), '_work_live_url', true);
+            $challenge   = get_post_meta(get_the_ID(), '_work_challenge', true);
+            $gallery_raw = get_post_meta(get_the_ID(), '_work_gallery', true);
+            $tags        = get_the_terms(get_the_ID(), 'work_tag');
     ?>
             <article class="single-article-container">
                 <header class="article-hero-header">
@@ -132,7 +164,7 @@
                         <?php endif; ?>
                     </div>
 
-                    <!-- Columnas de Metadatos estilo Snellenberg -->
+                    <!-- Columnas de Metadatos -->
                     <div class="work-meta-columns">
                         <div class="work-meta-col">
                             <span class="work-meta-label">Rol / Servicios</span>
@@ -149,14 +181,20 @@
                     </div>
                 </header>
 
-                <!-- Imagen Destacada / Hero del Caso de Estudio -->
-                <?php if (has_post_thumbnail()) : ?>
+                <!-- Imagen Destacada Principal (Hero) -->
+                <?php
+                $hero_img_url = get_the_post_thumbnail_url(get_the_ID(), 'full');
+                if (!$hero_img_url && has_post_thumbnail()) {
+                    $hero_img_url = wp_get_attachment_url(get_post_thumbnail_id());
+                }
+                if ($hero_img_url) :
+                ?>
                     <div style="margin: 48px 0; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12);">
-                        <?php the_post_thumbnail('full', ['style' => 'width: 100%; height: auto; display: block; object-fit: cover; max-height: 600px;']); ?>
+                        <img src="<?php echo esc_url($hero_img_url); ?>" alt="<?php the_title_attribute(); ?>" style="width: 100%; height: auto; display: block; object-fit: cover; max-height: 550px;">
                     </div>
                 <?php endif; ?>
 
-                <!-- Resumen del Reto Técnico y Decisiones -->
+                <!-- Resumen del Reto Técnico -->
                 <?php if ($challenge) : ?>
                     <section class="work-challenge-box">
                         <span class="work-meta-label" style="color:#8ea2ff;">El Reto & Decisiones de Arquitectura</span>
@@ -166,10 +204,30 @@
                     </section>
                 <?php endif; ?>
 
-                <!-- Capturas de pantalla y narrativa completa redactada desde el editor de WordPress -->
+                <!-- Narrativa libre si deseas escribir algo más -->
                 <div class="article-content-flow">
                     <?php the_content(); ?>
                 </div>
+
+                <!-- Cuadrícula Automática de Capturas Secundarias (Galería) -->
+                <?php if (!empty($gallery_raw)) :
+                    $gallery_urls = preg_split('/[\r\n,]+/', $gallery_raw);
+                    $gallery_urls = array_map('trim', $gallery_urls);
+                    $gallery_urls = array_filter($gallery_urls);
+
+                    if (!empty($gallery_urls)) :
+                ?>
+                    <div class="work-secondary-grid">
+                        <?php foreach ($gallery_urls as $img_url) : ?>
+                            <div class="work-grid-item">
+                                <img src="<?php echo esc_url($img_url); ?>" alt="Detalle del proyecto">
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php
+                    endif;
+                endif;
+                ?>
 
                 <!-- Etiquetas Técnicas -->
                 <?php if (!empty($tags) && !is_wp_error($tags)) : ?>

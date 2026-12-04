@@ -58,21 +58,21 @@ add_action('init', function () {
     ]);
 });
 
-// Soporte vital para imágenes destacadas y tamaños personalizados
+// Soporte para imágenes destacadas
 add_action('after_setup_theme', function () {
     add_theme_support('post-thumbnails');
     add_image_size('work-hero', 1400, 800, true);
 });
 
-// Meta Box Nativo: Datos del Proyecto
+// Meta Box Nativo posicionado arriba para máxima comodidad
 add_action('add_meta_boxes', function () {
     add_meta_box(
         'studio_work_details',
-        'Detalles del Caso de Estudio (David Layana Studio)',
+        '⚙️ Detalles del Caso de Estudio (David Layana Studio)',
         'studio_render_work_metabox',
         'work',
-        'normal',
-        'high'
+        'normal', // Posición principal
+        'high'    // Prioridad alta para que esté arriba
     );
 });
 
@@ -114,10 +114,11 @@ function studio_render_work_metabox(\WP_Post $post): void
 
         .studio-meta-field input,
         .studio-meta-field textarea {
-            padding: 8px;
+            padding: 10px;
             border: 1px solid #8c8f94;
-            border-radius: 4px;
+            border-radius: 6px;
             width: 100%;
+            background: #f9f9f9;
         }
     </style>
     <div class="studio-meta-grid">
@@ -127,7 +128,7 @@ function studio_render_work_metabox(\WP_Post $post): void
         </div>
         <div class="studio-meta-field">
             <label for="work_role">Rol / Servicios Prestados</label>
-            <input type="text" id="work_role" name="work_role" value="<?php echo esc_attr((string) $role); ?>" placeholder="Ej. Architecture & WooCommerce B2B">
+            <input type="text" id="work_role" name="work_role" value="<?php echo esc_attr((string) $role); ?>" placeholder="Ej. Lead Full-Stack Web Developer">
         </div>
         <div class="studio-meta-field">
             <label for="work_location">Ubicación</label>
@@ -142,8 +143,8 @@ function studio_render_work_metabox(\WP_Post $post): void
             <input type="url" id="work_live_url" name="work_live_url" value="<?php echo esc_url((string) $live_url); ?>" placeholder="https://arthatechec.com">
         </div>
         <div class="studio-meta-field full">
-            <label for="work_challenge">Resumen del Reto (Se muestra destacado antes de las capturas y decisiones)</label>
-            <textarea id="work_challenge" name="work_challenge" rows="3" placeholder="Describe brevemente el problema del cliente y por qué tomaste estas decisiones técnicas..."><?php echo esc_textarea((string) $challenge); ?></textarea>
+            <label for="work_challenge">Resumen del Reto (Se muestra destacado antes de las capturas)</label>
+            <textarea id="work_challenge" name="work_challenge" rows="3" placeholder="Describe el reto técnico..."><?php echo esc_textarea((string) $challenge); ?></textarea>
         </div>
     </div>
 <?php
@@ -178,51 +179,11 @@ add_action('save_post_work', function (int $post_id) {
 });
 
 add_action('wp_enqueue_scripts', function () {
-    $version = '3.3.3';
-
-    wp_enqueue_style(
-        'studio-services',
-        get_template_directory_uri() . '/assets/css/services.css',
-        [],
-        $version
-    );
-
-    wp_enqueue_script(
-        'gsap',
-        'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
-        [],
-        '3.12.5',
-        true
-    );
-
-    wp_enqueue_script(
-        'gsap-scrolltrigger',
-        'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js',
-        ['gsap'],
-        '3.12.5',
-        true
-    );
-
-    wp_enqueue_script(
-        'lenis',
-        'https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js',
-        [],
-        '1.0.42',
-        true
-    );
-
-    wp_enqueue_script(
-        'studio-main',
-        get_template_directory_uri() . '/assets/js/main.js',
-        ['gsap', 'gsap-scrolltrigger', 'lenis'],
-        $version,
-        true
-    );
-
-    wp_enqueue_style(
-        'studio-blog',
-        get_template_directory_uri() . '/assets/css/blog.css',
-        ['studio-services'],
-        $version
-    );
+    $version = '3.3.5';
+    wp_enqueue_style('studio-services', get_template_directory_uri() . '/assets/css/services.css', [], $version);
+    wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js', [], '3.12.5', true);
+    wp_enqueue_script('gsap-scrolltrigger', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js', ['gsap'], '3.12.5', true);
+    wp_enqueue_script('lenis', 'https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js', [], '1.0.42', true);
+    wp_enqueue_script('studio-main', get_template_directory_uri() . '/assets/js/main.js', ['gsap', 'gsap-scrolltrigger', 'lenis'], $version, true);
+    wp_enqueue_style('studio-blog', get_template_directory_uri() . '/assets/css/blog.css', ['studio-services'], $version);
 });
