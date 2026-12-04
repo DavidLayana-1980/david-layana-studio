@@ -28,10 +28,10 @@ add_action('init', function () {
         'rewrite'      => ['slug' => 'work', 'with_front' => false],
         'menu_icon'    => 'dashicons-portfolio',
         'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'],
-        'show_in_rest' => true, // Habilita editor de bloques para subir capturas fácilmente
+        'show_in_rest' => true,
     ]);
 
-    // 2. Taxonomía Jerárquica: Especialidades (las 3 líneas de tu estudio)
+    // 2. Taxonomía Jerárquica: Especialidades
     register_taxonomy('specialty', ['work'], [
         'labels' => [
             'name'          => 'Especialidades',
@@ -45,7 +45,7 @@ add_action('init', function () {
         'rewrite'           => ['slug' => 'especialidad'],
     ]);
 
-    // 3. Taxonomía No Jerárquica: Etiquetas Técnicas (GSAP, WooCommerce, SKUs, etc.)
+    // 3. Taxonomía No Jerárquica: Etiquetas Técnicas
     register_taxonomy('work_tag', ['work'], [
         'labels' => [
             'name'          => 'Etiquetas Técnicas',
@@ -58,12 +58,24 @@ add_action('init', function () {
     ]);
 });
 
-// Soporte para imágenes destacadas (capturas de portada)
+// Soporte para imágenes destacadas
 add_action('after_setup_theme', function () {
     add_theme_support('post-thumbnails');
 });
 
-// Meta Box Nativo: Datos del Proyecto (sin plugins)
+// Forzar enrutamiento limpio para la plantilla single-work.php del CPT work
+add_filter('single_template', function ($template) {
+    global $post;
+    if ($post && $post->post_type === 'work') {
+        $custom_template = get_template_directory() . '/single-work.php';
+        if (file_exists($custom_template)) {
+            return $custom_template;
+        }
+    }
+    return $template;
+});
+
+// Meta Box Nativo: Datos del Proyecto
 add_action('add_meta_boxes', function () {
     add_meta_box(
         'studio_work_details',
@@ -177,7 +189,7 @@ add_action('save_post_work', function (int $post_id) {
 });
 
 add_action('wp_enqueue_scripts', function () {
-    $version = '3.3.0'; // Actualizado para Work CPT
+    $version = '3.3.1';
 
     wp_enqueue_style(
         'studio-services',
