@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Preloader con saludos multi-idioma solicitados
+  // 1. Preloader con saludos multi-idioma
   const words = [
     "Hello",
     "Bonjour",
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 150);
   }
 
-  // 2. Detección automática exacta de ciudad y país
+  // 2. Detección automática de ubicación
   const locationEl = document.querySelector("#userLocation");
   if (locationEl) {
     fetch("https://ipapi.co/json/")
@@ -88,11 +88,11 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(animateMarquee);
   }
 
-  // 5. Modal Flotante Magnético para Especialidades
+  // 5. Modal Flotante Magnético para Proyectos / Servicios
   const modal = document.querySelector("#previewModal");
   const previewSlider = document.querySelector("#previewSlider");
   const items = document.querySelectorAll(".service-item");
-  const modalHeight = 200; // Altura alineada al contenedor modal
+  const modalHeight = 250;
 
   if (modal && previewSlider && items.length && typeof gsap !== "undefined") {
     const setX = gsap.quickTo(modal, "x", {
@@ -106,11 +106,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener("mousemove", (e) => {
       setX(e.clientX - 150);
-      setY(e.clientY - 100);
+      setY(e.clientY - 120);
     });
 
     items.forEach((item) => {
-      const index = parseInt(item.dataset.index, 10);
+      const index = parseInt(item.dataset.index || 0, 10);
 
       item.addEventListener("mouseenter", () => {
         gsap.to(modal, {
@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 6. Barra de progreso de lectura (single.php)
+  // 6. Barra de progreso de lectura
   const progressBar = document.querySelector("#readingProgress");
   if (progressBar) {
     window.addEventListener("scroll", () => {

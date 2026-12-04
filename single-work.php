@@ -34,11 +34,10 @@
             color: #ffffff;
         }
 
-        /* Contenedor principal de la cabecera del artículo para alinear el orbe a la derecha */
+        /* Contenedor de la cabecera para alinear el orbe a la derecha */
         .article-hero-header {
             position: relative;
             padding-right: 180px;
-            /* Espacio reservado para el orbe flotante */
         }
 
         /* Orbe flotante fijo a la derecha que acompaña en el scroll */
@@ -155,6 +154,7 @@
                 <span class="logo-text">Code by David Layana</span>
             </a>
             <nav class="main-nav">
+                <a href="<?php echo esc_url(home_url('/')); ?>" class="nav-item">Home</a>
                 <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="nav-item active">Work</a>
                 <a href="<?php echo esc_url(home_url('/blog/')); ?>" class="nav-item">Blog</a>
                 <a href="<?php echo esc_url(home_url('/#about')); ?>" class="nav-item">About</a>
