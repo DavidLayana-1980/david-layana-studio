@@ -19,7 +19,7 @@ get_header();
     <section class="hero-section">
         <div class="hero-container">
 
-            <!-- Píldora de Ubicación -->
+            <!-- Píldora de Ubicación con Ciudad -->
             <div class="hero-location-pill">
                 <span class="loc-text" id="userLocation">Located<br>in Ecuador</span>
                 <div class="globe-icon" aria-hidden="true">

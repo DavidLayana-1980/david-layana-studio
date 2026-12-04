@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The header for our theme
+ * Header global unificado para todo el sitio.
  */
 ?>
 <!DOCTYPE html>
@@ -24,8 +24,10 @@
                 <span class="logo-text">Code by David Layana</span>
             </a>
             <nav class="main-nav">
-                <a href="<?php echo esc_url(home_url('/')); ?>" class="nav-item">Home</a>
-                <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="nav-item">Work</a>
+                <?php if (!is_front_page()) : ?>
+                    <a href="<?php echo esc_url(home_url('/')); ?>" class="nav-item">Home</a>
+                <?php endif; ?>
+                <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="nav-item <?php echo (is_post_type_archive('work') || is_singular('work')) ? 'active' : ''; ?>">Work</a>
                 <a href="<?php echo esc_url(home_url('/blog/')); ?>" class="nav-item">Blog</a>
                 <a href="<?php echo esc_url(home_url('/#about')); ?>" class="nav-item">About</a>
                 <a href="<?php echo esc_url(home_url('/#contact')); ?>" class="nav-item">Contact</a>
