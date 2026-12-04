@@ -58,9 +58,10 @@ add_action('init', function () {
     ]);
 });
 
-// Soporte para imágenes destacadas
+// Soporte vital para imágenes destacadas y tamaños personalizados
 add_action('after_setup_theme', function () {
     add_theme_support('post-thumbnails');
+    add_image_size('work-hero', 1400, 800, true);
 });
 
 // Meta Box Nativo: Datos del Proyecto
@@ -177,7 +178,7 @@ add_action('save_post_work', function (int $post_id) {
 });
 
 add_action('wp_enqueue_scripts', function () {
-    $version = '3.3.2';
+    $version = '3.3.3';
 
     wp_enqueue_style(
         'studio-services',

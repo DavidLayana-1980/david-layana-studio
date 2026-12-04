@@ -149,6 +149,13 @@
                     </div>
                 </header>
 
+                <!-- Imagen Destacada / Hero del Caso de Estudio -->
+                <?php if (has_post_thumbnail()) : ?>
+                    <div style="margin: 48px 0; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12);">
+                        <?php the_post_thumbnail('full', ['style' => 'width: 100%; height: auto; display: block; object-fit: cover; max-height: 600px;']); ?>
+                    </div>
+                <?php endif; ?>
+
                 <!-- Resumen del Reto Técnico y Decisiones -->
                 <?php if ($challenge) : ?>
                     <section class="work-challenge-box">

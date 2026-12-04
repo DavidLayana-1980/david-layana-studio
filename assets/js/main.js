@@ -1,20 +1,20 @@
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Preloader con saludos multi-idioma solicitados
   const words = [
-    "Hello", // Inglés
-    "Bonjour", // Francés
-    "Ciao", // Italiano
-    "Olá", // Portugués
-    "Hallo", // Alemán
-    "Привет", // Ruso
-    "你好", // Chino simplificado
-    "안녕하세요", // Coreano
-    "नमस्ते", // Hindi
-    "नमः", // Sánscrito
-    "مرحباً", // Árabe
-    "שלום", // Hebreo
-    "Imanalla", // Quichua / Kichwa
-    "Hola", // Español
+    "Hello",
+    "Bonjour",
+    "Ciao",
+    "Olá",
+    "Hallo",
+    "Привет",
+    "你好",
+    "안녕하세요",
+    "नमस्ते",
+    "नमः",
+    "مرحباً",
+    "שלום",
+    "Imanalla",
+    "Hola",
   ];
 
   const textEl = document.querySelector("#preloaderText");
@@ -28,8 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
         textEl.textContent = words[currentIndex];
       } else {
         clearInterval(wordInterval);
-
-        // Retiro elástico hacia arriba
         gsap.to(overlay, {
           yPercent: -100,
           duration: 0.8,
@@ -39,10 +37,10 @@ document.addEventListener("DOMContentLoaded", () => {
           },
         });
       }
-    }, 150); // Ritmo optimizado para recorrer la lista
+    }, 150);
   }
 
-  // 2. Detección automática exacta de ciudad y país para la píldora Located in
+  // 2. Detección automática exacta de ciudad y país
   const locationEl = document.querySelector("#userLocation");
   if (locationEl) {
     fetch("https://ipapi.co/json/")
@@ -53,9 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
           locationEl.innerHTML = `Located<br>in ${city},<br>${data.country_name}`;
         }
       })
-      .catch(() => {
-        // En caso de modo offline mantiene el valor por defecto del HTML
-      });
+      .catch(() => {});
   }
 
   // 3. Lenis Smooth Scroll
@@ -83,12 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const speed = 0.025;
 
     const animateMarquee = () => {
-      if (xPercent <= -50) {
-        xPercent = 0;
-      }
-      if (xPercent > 0) {
-        xPercent = -50;
-      }
+      if (xPercent <= -50) xPercent = 0;
+      if (xPercent > 0) xPercent = -50;
       gsap.set(slider, { xPercent: xPercent });
       xPercent += speed * direction;
       requestAnimationFrame(animateMarquee);
@@ -96,11 +88,11 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(animateMarquee);
   }
 
-  // 5. Modal Flotante Magnético
+  // 5. Modal Flotante Magnético para Especialidades
   const modal = document.querySelector("#previewModal");
   const previewSlider = document.querySelector("#previewSlider");
   const items = document.querySelectorAll(".service-item");
-  const modalHeight = 250;
+  const modalHeight = 200; // Altura alineada al contenedor modal
 
   if (modal && previewSlider && items.length && typeof gsap !== "undefined") {
     const setX = gsap.quickTo(modal, "x", {
@@ -113,8 +105,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     window.addEventListener("mousemove", (e) => {
-      setX(e.clientX - modal.offsetWidth / 2);
-      setY(e.clientY - modal.offsetHeight / 2);
+      setX(e.clientX - 150);
+      setY(e.clientY - 100);
     });
 
     items.forEach((item) => {
@@ -156,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 7. Filtro de categorías del Blog (home.php)
+  // 7. Filtro de categorías del Blog
   const catButtons = document.querySelectorAll(".cat-pill");
   const postRows = document.querySelectorAll(".blog-post-row");
 
@@ -165,7 +157,6 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", () => {
         catButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-
         const selectedCat = btn.dataset.category;
 
         postRows.forEach((row) => {
