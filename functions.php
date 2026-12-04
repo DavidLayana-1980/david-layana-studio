@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 add_action('init', function () {
     remove_action('wp_head', 'print_emoji_detection_script', 7);
     remove_action('wp_print_styles', 'print_emoji_styles');
@@ -9,25 +13,25 @@ add_action('init', function () {
     remove_action('wp_head', 'wlwmanifest_link');
     remove_action('wp_head', 'rsd_link');
 
-    // 1. Registrar Custom Post Type: Work / Proyectos
+    // 1. Custom Post Type: Work / Proyectos
     register_post_type('work', [
         'labels' => [
-            'name'               => 'Work (Proyectos)',
-            'singular_name'      => 'Proyecto',
-            'add_new'            => 'Añadir Proyecto',
-            'add_new_item'       => 'Añadir Nuevo Proyecto',
-            'edit_item'          => 'Editar Proyecto',
-            'new_item'           => 'Nuevo Proyecto',
-            'view_item'          => 'Ver Caso de Estudio',
-            'search_items'       => 'Buscar Proyectos',
-            'not_found'          => 'No hay proyectos aún',
-            'menu_name'          => 'Work',
+            'name'          => 'Work (Proyectos)',
+            'singular_name' => 'Proyecto',
+            'add_new'       => 'Añadir Proyecto',
+            'add_new_item'  => 'Añadir Nuevo Proyecto',
+            'edit_item'     => 'Editar Proyecto',
+            'new_item'      => 'Nuevo Proyecto',
+            'view_item'     => 'Ver Caso de Estudio',
+            'search_items'  => 'Buscar Proyectos',
+            'not_found'     => 'No hay proyectos aún',
+            'menu_name'     => 'Work',
         ],
         'public'       => true,
         'has_archive'  => 'work',
         'rewrite'      => ['slug' => 'work', 'with_front' => false],
         'menu_icon'    => 'dashicons-portfolio',
-        'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'],
+        'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes', 'custom-fields'],
         'show_in_rest' => true,
     ]);
 
@@ -58,21 +62,111 @@ add_action('init', function () {
     ]);
 });
 
-// Soporte para imágenes destacadas
+// Soporte del tema
 add_action('after_setup_theme', function () {
+    add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
     add_image_size('work-hero', 1400, 800, true);
+    add_image_size('work-preview', 760, 500, true);
 });
 
-// Meta Box Nativo posicionado arriba para máxima comodidad
+// Clases deterministas en <body>: aísla el hero gris solo en front-page y fuerza #0a0a0a en todo lo demás
+add_filter('body_class', function (array $classes): array {
+    if (is_front_page()) {
+        $classes[] = 'studio-front-page';
+    } else {
+        $classes[] = 'studio-dark-page';
+    }
+
+    if (is_home() && !is_front_page()) {
+        $classes[] = 'blog-archive-body';
+    }
+
+    if (is_singular('post')) {
+        $classes[] = 'single-article-body';
+    }
+
+    return $classes;
+});
+
+/**
+ * Helper: parsea '_work_gallery' (una URL o ID de adjunto por salto de línea).
+ *
+ * @return string[]
+ */
+function studio_get_work_gallery_urls(int $post_id): array
+{
+    $raw = get_post_meta($post_id, '_work_gallery', true);
+    if (!is_string($raw) || trim($raw) === '') {
+        return [];
+    }
+
+    $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
+    $urls  = [];
+
+    foreach ($lines as $line) {
+        $entry = trim($line);
+        if ($entry === '') {
+            continue;
+        }
+
+        if (ctype_digit($entry)) {
+            $attachment_url = wp_get_attachment_image_url((int) $entry, 'large');
+            if (!$attachment_url) {
+                $attachment_url = wp_get_attachment_url((int) $entry);
+            }
+            if ($attachment_url) {
+                $urls[] = esc_url_raw($attachment_url);
+            }
+            continue;
+        }
+
+        $clean_url = esc_url_raw($entry);
+        if ($clean_url !== '') {
+            $urls[] = $clean_url;
+        }
+    }
+
+    return $urls;
+}
+
+/**
+ * Helper: devuelve siempre la mejor imagen disponible de un proyecto para el hover preview modal.
+ */
+function studio_get_work_preview_image(int $post_id): string
+{
+    $thumb = get_the_post_thumbnail_url($post_id, 'work-preview');
+    if ($thumb) {
+        return (string) $thumb;
+    }
+
+    $large = get_the_post_thumbnail_url($post_id, 'large');
+    if ($large) {
+        return (string) $large;
+    }
+
+    $full = get_the_post_thumbnail_url($post_id, 'full');
+    if ($full) {
+        return (string) $full;
+    }
+
+    $gallery = studio_get_work_gallery_urls($post_id);
+    if (!empty($gallery[0])) {
+        return $gallery[0];
+    }
+
+    return '';
+}
+
+// Meta Box Nativo para Casos de Estudio (incluye '_work_gallery')
 add_action('add_meta_boxes', function () {
     add_meta_box(
         'studio_work_details',
-        '⚙️ Detalles del Caso de Estudio (David Layana Studio)',
+        'Detalles del Caso de Estudio (David Layana Studio)',
         'studio_render_work_metabox',
         'work',
-        'normal', // Posición principal
-        'high'    // Prioridad alta para que esté arriba
+        'normal',
+        'high'
     );
 });
 
@@ -83,9 +177,10 @@ function studio_render_work_metabox(\WP_Post $post): void
     $client    = get_post_meta($post->ID, '_work_client', true);
     $role      = get_post_meta($post->ID, '_work_role', true);
     $location  = get_post_meta($post->ID, '_work_location', true) ?: 'Ecuador';
-    $year      = get_post_meta($post->ID, '_work_year', true) ?: date('Y');
+    $year      = get_post_meta($post->ID, '_work_year', true) ?: gmdate('Y');
     $live_url  = get_post_meta($post->ID, '_work_live_url', true);
     $challenge = get_post_meta($post->ID, '_work_challenge', true);
+    $gallery   = get_post_meta($post->ID, '_work_gallery', true);
 ?>
     <style>
         .studio-meta-grid {
@@ -146,12 +241,16 @@ function studio_render_work_metabox(\WP_Post $post): void
             <label for="work_challenge">Resumen del Reto (Se muestra destacado antes de las capturas)</label>
             <textarea id="work_challenge" name="work_challenge" rows="3" placeholder="Describe el reto técnico..."><?php echo esc_textarea((string) $challenge); ?></textarea>
         </div>
+        <div class="studio-meta-field full">
+            <label for="work_gallery">Galería Secundaria (_work_gallery) — Una URL de imagen (o ID de medio) por línea</label>
+            <textarea id="work_gallery" name="work_gallery" rows="5" placeholder="https://tusitio.com/wp-content/uploads/captura-1.jpg&#10;https://tusitio.com/wp-content/uploads/captura-2.jpg"><?php echo esc_textarea((string) $gallery); ?></textarea>
+        </div>
     </div>
 <?php
 }
 
 add_action('save_post_work', function (int $post_id) {
-    if (!isset($_POST['studio_work_nonce']) || !wp_verify_nonce($_POST['studio_work_nonce'], 'studio_save_work_meta')) {
+    if (!isset($_POST['studio_work_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['studio_work_nonce'])), 'studio_save_work_meta')) {
         return;
     }
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
@@ -168,22 +267,26 @@ add_action('save_post_work', function (int $post_id) {
         '_work_year'      => 'sanitize_text_field',
         '_work_live_url'  => 'esc_url_raw',
         '_work_challenge' => 'sanitize_textarea_field',
+        '_work_gallery'   => 'sanitize_textarea_field',
     ];
 
     foreach ($fields as $meta_key => $sanitizer) {
         $input_name = ltrim($meta_key, '_');
         if (isset($_POST[$input_name])) {
-            update_post_meta($post_id, $meta_key, $sanitizer($_POST[$input_name]));
+            update_post_meta($post_id, $meta_key, $sanitizer(wp_unslash((string) $_POST[$input_name])));
         }
     }
 });
 
+// Enqueue de estilos y scripts (versión incrementada para limpiar caché)
 add_action('wp_enqueue_scripts', function () {
-    $version = '3.3.5';
+    $version = '3.5.0';
+
     wp_enqueue_style('studio-services', get_template_directory_uri() . '/assets/css/services.css', [], $version);
+    wp_enqueue_style('studio-blog', get_template_directory_uri() . '/assets/css/blog.css', ['studio-services'], $version);
+
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js', [], '3.12.5', true);
     wp_enqueue_script('gsap-scrolltrigger', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js', ['gsap'], '3.12.5', true);
     wp_enqueue_script('lenis', 'https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js', [], '1.0.42', true);
     wp_enqueue_script('studio-main', get_template_directory_uri() . '/assets/js/main.js', ['gsap', 'gsap-scrolltrigger', 'lenis'], $version, true);
-    wp_enqueue_style('studio-blog', get_template_directory_uri() . '/assets/css/blog.css', ['studio-services'], $version);
 });

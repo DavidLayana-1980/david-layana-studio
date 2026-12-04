@@ -1,7 +1,7 @@
 :root {
-  --blog-bg: #141517;
+  --blog-bg: #0a0a0a;
   --text-white: #ffffff;
-  --text-muted: rgba(255, 255, 255, 0.45);
+  --text-muted: rgba(255, 255, 255, 0.5);
   --border-line: rgba(255, 255, 255, 0.15);
   --font-stack: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
@@ -9,14 +9,14 @@
 
 body.blog-archive-body,
 body.single-article-body {
-  background-color: var(--blog-bg);
+  background-color: var(--blog-bg) !important;
   color: var(--text-white);
   font-family: var(--font-stack);
   -webkit-font-smoothing: antialiased;
   margin: 0;
 }
 
-/* LISTADO DEL BLOG */
+/* LISTADO DEL BLOG Y ARCHIVO */
 .blog-main-wrapper {
   max-width: 1500px;
   margin: 0 auto;
@@ -94,6 +94,7 @@ body.single-article-body {
 .blog-post-year {
   font-size: 0.95rem;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .blog-post-cat {
@@ -126,7 +127,9 @@ body.single-article-body {
 .blog-arrow {
   font-size: 1.5rem;
   opacity: 0.35;
-  transition: transform 0.4s var(--ease), opacity 0.3s ease;
+  transition:
+    transform 0.4s var(--ease),
+    opacity 0.3s ease;
 }
 
 .blog-post-row:hover .blog-post-link {
@@ -140,6 +143,12 @@ body.single-article-body {
 
 .blog-articles-list:hover .blog-post-row:not(:hover) {
   opacity: 0.3;
+}
+
+.no-posts-msg {
+  color: var(--text-muted);
+  font-size: 1rem;
+  padding: 32px 0;
 }
 
 /* ARTÍCULO INDIVIDUAL */
@@ -205,7 +214,7 @@ body.single-article-body {
   margin-bottom: 28px;
 }
 
-.article-content-flow h2, 
+.article-content-flow h2,
 .article-content-flow h3 {
   color: #ffffff;
   font-weight: 400;
@@ -242,7 +251,6 @@ body.single-article-body {
   line-height: 1.5;
 }
 
-/* Bloques de código para artículos técnicos en single.php */
 .article-content-flow pre {
   background-color: #0b0c0e;
   border: 1px solid var(--border-line);
@@ -260,11 +268,6 @@ body.single-article-body {
   font-family: inherit;
 }
 
-/* -------------------------------------------------------------
-   Embeds y Videos Responsivos en Artículos (single.php)
-------------------------------------------------------------- */
-
-/* 1. Contenedores de bloques de video de Gutenberg */
 .article-content-flow .wp-block-embed,
 .article-content-flow figure.wp-block-embed-youtube,
 .article-content-flow .wp-block-video {
@@ -274,20 +277,18 @@ body.single-article-body {
   clear: both;
 }
 
-/* 2. El iframe o video en sí mismo */
 .article-content-flow iframe,
 .article-content-flow video,
 .article-content-flow .wp-block-embed__wrapper iframe {
   width: 100% !important;
   max-width: 100% !important;
   display: block;
-  border-radius: 8px; /* Bordes suaves acordes al diseño */
-  aspect-ratio: 16 / 9; /* Mantiene la proporción panorámica sin deformar */
+  border-radius: 8px;
+  aspect-ratio: 16 / 9;
   height: auto !important;
   border: 0;
 }
 
-/* 3. Evitar márgenes sobrantes que orillan la figura */
 .article-content-flow figure {
   margin-left: 0;
   margin-right: 0;

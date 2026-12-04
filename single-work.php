@@ -3,240 +3,113 @@
 /**
  * Template Name: Single Work
  */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 get_header();
 
-if (have_posts()) : while (have_posts()) : the_post();
-        $client      = get_post_meta(get_the_ID(), '_work_client', true) ?: get_the_title();
-        $role        = get_post_meta(get_the_ID(), '_work_role', true) ?: 'Design & Development';
-        $location    = get_post_meta(get_the_ID(), '_work_location', true) ?: 'Ecuador';
-        $year        = get_post_meta(get_the_ID(), '_work_year', true) ?: get_the_date('Y');
-        $live_url    = get_post_meta(get_the_ID(), '_work_live_url', true);
-        $challenge   = get_post_meta(get_the_ID(), '_work_challenge', true);
-        $gallery_raw = get_post_meta(get_the_ID(), '_work_gallery', true);
-        $tags        = get_the_terms(get_the_ID(), 'work_tag');
+if (have_posts()) :
+    while (have_posts()) :
+        the_post();
+        $post_id      = get_the_ID();
+        $client       = get_post_meta($post_id, '_work_client', true) ?: get_the_title();
+        $role         = get_post_meta($post_id, '_work_role', true) ?: 'Design & Development';
+        $location     = get_post_meta($post_id, '_work_location', true) ?: 'Ecuador';
+        $year         = get_post_meta($post_id, '_work_year', true) ?: get_the_date('Y');
+        $live_url     = (string) get_post_meta($post_id, '_work_live_url', true);
+        $challenge    = (string) get_post_meta($post_id, '_work_challenge', true);
+        $gallery_urls = studio_get_work_gallery_urls($post_id);
+        $tags         = get_the_terms($post_id, 'work_tag');
+        $hero_img_url = get_the_post_thumbnail_url($post_id, 'full');
+        if (!$hero_img_url && has_post_thumbnail($post_id)) {
+            $hero_img_url = wp_get_attachment_url((int) get_post_thumbnail_id($post_id));
+        }
 ?>
 
-        <style>
-            body {
-                background-color: #0a0a0a !important;
-                color: #ffffff;
-            }
-
-            .work-meta-columns {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 32px;
-                margin-top: 48px;
-                position: relative;
-            }
-
-            .work-meta-col {
-                border-top: 1px solid rgba(255, 255, 255, 0.2);
-                padding-top: 18px;
-            }
-
-            .work-meta-label {
-                display: block;
-                font-size: 0.72rem;
-                text-transform: uppercase;
-                letter-spacing: 0.14em;
-                color: rgba(255, 255, 255, 0.45);
-                margin-bottom: 12px;
-            }
-
-            .work-meta-value {
-                font-size: 1.05rem;
-                color: #ffffff;
-            }
-
-            /* Orbe flotante con posicionamiento fijo absoluto a la derecha */
-            .live-site-orb-fixed {
-                position: fixed !important;
-                bottom: 50px !important;
-                right: 50px !important;
-                z-index: 999999 !important;
-                display: flex !important;
-                align-items: center;
-                justify-content: center;
-                width: 130px;
-                height: 130px;
-                border-radius: 50%;
-                background-color: #455ce9;
-                color: #ffffff;
-                text-decoration: none;
-                font-size: 0.95rem;
-                font-weight: 500;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-                transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1), background-color 0.3s ease;
-            }
-
-            .live-site-orb-fixed:hover {
-                transform: scale(1.1);
-                background-color: #334bd3;
-                color: #ffffff;
-            }
-
-            .work-challenge-box {
-                margin: 56px 0 48px;
-                padding: 36px;
-                background: rgba(255, 255, 255, 0.03);
-                border-left: 3px solid #455ce9;
-                border-radius: 0 12px 12px 0;
-            }
-
-            .work-tags-list {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 10px;
-                margin-top: 36px;
-            }
-
-            .work-tag-badge {
-                padding: 6px 14px;
-                border: 1px solid rgba(255, 255, 255, 0.18);
-                border-radius: 100px;
-                font-size: 0.85rem;
-                color: rgba(255, 255, 255, 0.8);
-            }
-
-            .work-secondary-grid {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 24px;
-                margin: 48px 0;
-            }
-
-            .work-grid-item {
-                border-radius: 10px;
-                overflow: hidden;
-                background: rgba(255, 255, 255, 0.03);
-                border: 1px solid rgba(255, 255, 255, 0.12);
-                transition: transform 0.30s ease;
-            }
-
-            .work-grid-item:hover {
-                transform: translateY(-4px);
-            }
-
-            .work-grid-item img {
-                width: 100%;
-                height: 280px;
-                object-fit: cover;
-                display: block;
-            }
-
-            @media (max-width: 768px) {
-                .work-meta-columns {
-                    grid-template-columns: 1fr;
-                }
-
-                .work-secondary-grid {
-                    grid-template-columns: 1fr;
-                }
-
-                .live-site-orb-fixed {
-                    width: 100px;
-                    height: 100px;
-                    bottom: 20px;
-                    right: 20px;
-                }
-            }
-        </style>
-
-        <!-- Botón Live Site Flotante Fijo a la Derecha -->
-        <?php if ($live_url) : ?>
+        <?php if ($live_url !== '') : ?>
             <a href="<?php echo esc_url($live_url); ?>" target="_blank" rel="noopener noreferrer" class="live-site-orb-fixed">
                 Live site ↗
             </a>
         <?php endif; ?>
 
-        <article class="single-article-container" style="max-width: 1100px; margin: 0 auto; padding: 120px 24px 80px;">
-            <header class="article-hero-header" style="margin-bottom: 48px;">
-                <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="back-link" style="color: rgba(255,255,255,0.6); text-decoration: none; display: inline-block; margin-bottom: 24px;">← Volver a Work</a>
+        <main class="single-work-main">
+            <article class="single-article-container single-work-container">
+                <header class="article-hero-header work-hero-header">
+                    <a href="<?php echo esc_url(get_post_type_archive_link('work') ?: home_url('/work/')); ?>" class="back-link">
+                        ← Volver a Work
+                    </a>
+                    <h1 class="article-main-title work-main-title"><?php the_title(); ?></h1>
 
-                <h1 class="article-main-title" style="font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; font-weight: 400; color: #ffffff; margin-bottom: 0;"><?php the_title(); ?></h1>
+                    <div class="work-meta-columns">
+                        <div class="work-meta-col">
+                            <span class="work-meta-label">Rol / Servicios</span>
+                            <span class="work-meta-value"><?php echo esc_html((string) $role); ?></span>
+                        </div>
+                        <div class="work-meta-col">
+                            <span class="work-meta-label">Cliente</span>
+                            <span class="work-meta-value"><?php echo esc_html((string) $client); ?></span>
+                        </div>
+                        <div class="work-meta-col">
+                            <span class="work-meta-label">Ubicación &amp; Año</span>
+                            <span class="work-meta-value"><?php echo esc_html($location . ' © ' . $year); ?></span>
+                        </div>
+                    </div>
+                </header>
 
-                <!-- Columnas de Metadatos -->
-                <div class="work-meta-columns">
-                    <div class="work-meta-col">
-                        <span class="work-meta-label">Rol / Servicios</span>
-                        <span class="work-meta-value"><?php echo esc_html($role); ?></span>
-                    </div>
-                    <div class="work-meta-col">
-                        <span class="work-meta-label">Cliente</span>
-                        <span class="work-meta-value"><?php echo esc_html($client); ?></span>
-                    </div>
-                    <div class="work-meta-col">
-                        <span class="work-meta-label">Ubicación & Año</span>
-                        <span class="work-meta-value"><?php echo esc_html($location . ' © ' . $year); ?></span>
-                    </div>
+                <!-- Imagen Destacada Principal -->
+                <?php if ($hero_img_url) : ?>
+                    <figure class="work-featured-hero">
+                        <img src="<?php echo esc_url((string) $hero_img_url); ?>" alt="<?php the_title_attribute(); ?>">
+                    </figure>
+                <?php endif; ?>
+
+                <!-- Resumen del Reto Técnico -->
+                <?php if ($challenge !== '') : ?>
+                    <section class="work-challenge-box">
+                        <span class="work-meta-label work-challenge-label">El Reto &amp; Decisiones de Arquitectura</span>
+                        <p class="work-challenge-text"><?php echo nl2br(esc_html($challenge)); ?></p>
+                    </section>
+                <?php endif; ?>
+
+                <!-- Contenido Principal -->
+                <div class="article-content-flow">
+                    <?php the_content(); ?>
                 </div>
-            </header>
 
-            <!-- Imagen Destacada Principal (Hero) -->
-            <?php
-            $hero_img_url = get_the_post_thumbnail_url(get_the_ID(), 'full');
-            if (!$hero_img_url && has_post_thumbnail()) {
-                $hero_img_url = wp_get_attachment_url(get_post_thumbnail_id());
-            }
-            if ($hero_img_url) :
-            ?>
-                <div style="margin: 48px 0; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12);">
-                    <img src="<?php echo esc_url($hero_img_url); ?>" alt="<?php the_title_attribute(); ?>" style="width: 100%; height: auto; display: block; object-fit: cover; max-height: 600px;">
-                </div>
-            <?php endif; ?>
+                <!-- Galería Secundaria en Grid de 2 Columnas ('_work_gallery') -->
+                <?php if (!empty($gallery_urls)) : ?>
+                    <section class="work-secondary-grid" aria-label="Galería de capturas del proyecto">
+                        <?php foreach ($gallery_urls as $index => $img_url) : ?>
+                            <figure class="work-grid-item">
+                                <img
+                                    src="<?php echo esc_url($img_url); ?>"
+                                    alt="<?php echo esc_attr(get_the_title() . ' — Captura ' . ($index + 1)); ?>"
+                                    loading="lazy"
+                                    decoding="async">
+                            </figure>
+                        <?php endforeach; ?>
+                    </section>
+                <?php endif; ?>
 
-            <!-- Resumen del Reto Técnico -->
-            <?php if ($challenge) : ?>
-                <section class="work-challenge-box">
-                    <span class="work-meta-label" style="color:#8ea2ff;">El Reto & Decisiones de Arquitectura</span>
-                    <p style="font-size:1.2rem; line-height:1.65; color:rgba(255,255,255,0.92); margin:0;">
-                        <?php echo nl2br(esc_html($challenge)); ?>
-                    </p>
-                </section>
-            <?php endif; ?>
-
-            <!-- Contenido Principal -->
-            <div class="article-content-flow" style="color: rgba(255,255,255,0.85); font-size: 1.1rem; line-height: 1.7;">
-                <?php the_content(); ?>
-            </div>
-
-            <!-- Cuadrícula Automática de Capturas Secundarias (Galería) -->
-            <?php if (!empty($gallery_raw)) :
-                $gallery_urls = preg_split('/[\r\n,]+/', $gallery_raw);
-                $gallery_urls = array_map('trim', $gallery_urls);
-                $gallery_urls = array_filter($gallery_urls);
-
-                if (!empty($gallery_urls)) :
-            ?>
-                    <div class="work-secondary-grid">
-                        <?php foreach ($gallery_urls as $img_url) : ?>
-                            <div class="work-grid-item">
-                                <img src="<?php echo esc_url($img_url); ?>" alt="Detalle del proyecto">
-                            </div>
+                <!-- Etiquetas Técnicas -->
+                <?php if (!empty($tags) && !is_wp_error($tags)) : ?>
+                    <div class="work-tags-list">
+                        <?php foreach ($tags as $tag) : ?>
+                            <span class="work-tag-badge"><?php echo esc_html($tag->name); ?></span>
                         <?php endforeach; ?>
                     </div>
-            <?php
-                endif;
-            endif;
-            ?>
+                <?php endif; ?>
 
-            <!-- Etiquetas Técnicas -->
-            <?php if (!empty($tags) && !is_wp_error($tags)) : ?>
-                <div class="work-tags-list">
-                    <?php foreach ($tags as $tag) : ?>
-                        <span class="work-tag-badge"><?php echo esc_html($tag->name); ?></span>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-
-            <footer class="article-footer-author" style="margin-top: 80px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 32px;">
-                <div class="author-box">
-                    <span class="author-name" style="font-weight: 600; color: #fff;">David Layana — Web Studio</span>
-                    <p class="author-desc" style="color: rgba(255,255,255,0.5); margin: 8px 0 0;">Arquitectura web a medida, comercio electrónico B2B y automatizaciones con IA.</p>
-                </div>
-            </footer>
-        </article>
+                <footer class="article-footer-author">
+                    <div class="author-box">
+                        <span class="author-name">David Layana — Web Studio</span>
+                        <p class="author-desc">Arquitectura web a medida, comercio electrónico B2B y automatizaciones con IA.</p>
+                    </div>
+                </footer>
+            </article>
+        </main>
 
 <?php
     endwhile;

@@ -1,0 +1,1921 @@
+===== ./archive-work.php =====
+<?php
+
+/**
+ * Template Name: Archive Work
+ */
+get_header();
+?>
+
+<main class="blog-main-wrapper" style="background-color: #0a0a0a; min-height: 100vh;">
+    <header class="blog-header-section">
+        <span class="label">( Portafolio & Arquitectura Digital )</span>
+        <h1 class="blog-main-title">Creando productos digitales con criterio</h1>
+
+        <!-- Filtro por Especialidad -->
+        <nav class="blog-categories-nav">
+            <button class="cat-pill active" data-category="all">Todos</button>
+            <button class="cat-pill" data-category="desarrollo-web-ui-ux">Desarrollo Web & UI/UX</button>
+            <button class="cat-pill" data-category="agentes-ia-flujos-autonomos">Agentes IA & Flujos</button>
+            <button class="cat-pill" data-category="rendimiento-seo-tecnico">Rendimiento & SEO</button>
+        </nav>
+    </header>
+
+    <section class="blog-list-section">
+        <?php if (have_posts()) : ?>
+            <div class="work-archive-table-head" style="display: grid; grid-template-columns: 2fr 1fr 1.2fr 0.5fr; padding: 0 16px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.45);">
+                <span>Proyecto / Cliente</span>
+                <span>Ubicación</span>
+                <span>Servicios</span>
+                <span style="text-align:right;">Año</span>
+            </div>
+
+            <div class="blog-articles-list">
+                <?php while (have_posts()) : the_post();
+                    $terms = get_the_terms(get_the_ID(), 'specialty');
+                    $spec_slug = (!empty($terms) && !is_wp_error($terms)) ? esc_attr($terms[0]->slug) : 'general';
+                    $role      = get_post_meta(get_the_ID(), '_work_role', true) ?: 'Design & Development';
+                    $location  = get_post_meta(get_the_ID(), '_work_location', true) ?: 'Ecuador';
+                    $year      = get_post_meta(get_the_ID(), '_work_year', true) ?: get_the_date('Y');
+                ?>
+                    <article class="blog-post-row" data-cat="<?php echo $spec_slug; ?>">
+                        <a href="<?php the_permalink(); ?>" class="blog-post-link">
+                            <div class="work-archive-row-grid" style="display: grid; grid-template-columns: 2fr 1fr 1.2fr 0.5fr; align-items: center; width: 100%; gap: 16px;">
+                                <h2 class="blog-post-title" style="margin:0;"><?php the_title(); ?></h2>
+                                <span class="blog-post-cat"><?php echo esc_html($location); ?></span>
+                                <span class="blog-post-cat"><?php echo esc_html($role); ?></span>
+                                <span class="blog-post-year" style="text-align:right;"><?php echo esc_html($year); ?> ↗</span>
+                            </div>
+                        </a>
+                    </article>
+                <?php endwhile; ?>
+            </div>
+        <?php else : ?>
+            <p class="no-posts-msg">Aún no hay casos de estudio publicados. Añade el primero desde WordPress → Work.</p>
+        <?php endif; ?>
+    </section>
+</main>
+
+<?php wp_footer(); ?>
+</body>
+
+</html>
+===== ./assets/css/blog.css =====
+:root {
+  --blog-bg: #141517;
+  --text-white: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.45);
+  --border-line: rgba(255, 255, 255, 0.15);
+  --font-stack: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+body.blog-archive-body,
+body.single-article-body {
+  background-color: var(--blog-bg);
+  color: var(--text-white);
+  font-family: var(--font-stack);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+/* LISTADO DEL BLOG */
+.blog-main-wrapper {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 180px 5vw 120px;
+}
+
+.blog-header-section {
+  margin-bottom: 70px;
+}
+
+.blog-main-title {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  margin: 16px 0 40px;
+  line-height: 1.05;
+}
+
+.blog-categories-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cat-pill {
+  background: transparent;
+  border: 1px solid var(--border-line);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 8px 20px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cat-pill:hover,
+.cat-pill.active {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.blog-articles-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.blog-post-row {
+  border-top: 1px solid var(--border-line);
+  transition: opacity 0.35s ease;
+}
+
+.blog-post-row:last-child {
+  border-bottom: 1px solid var(--border-line);
+}
+
+.blog-post-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 42px 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.4s var(--ease);
+}
+
+.blog-post-meta-left {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  min-width: 240px;
+}
+
+.blog-post-year {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.blog-post-cat {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.blog-post-title {
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  flex: 1;
+  margin: 0 40px;
+  line-height: 1.25;
+}
+
+.blog-post-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.blog-read-time {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.blog-arrow {
+  font-size: 1.5rem;
+  opacity: 0.35;
+  transition: transform 0.4s var(--ease), opacity 0.3s ease;
+}
+
+.blog-post-row:hover .blog-post-link {
+  transform: translateX(16px);
+}
+
+.blog-post-row:hover .blog-arrow {
+  opacity: 1;
+  transform: translate(4px, -4px);
+}
+
+.blog-articles-list:hover .blog-post-row:not(:hover) {
+  opacity: 0.3;
+}
+
+/* ARTÍCULO INDIVIDUAL */
+.reading-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: #ffffff;
+  width: 0%;
+  z-index: 1000;
+  transition: width 0.1s ease;
+}
+
+.single-article-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 170px 6vw 120px;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin-bottom: 30px;
+  transition: color 0.2s ease;
+}
+
+.back-link:hover {
+  color: #ffffff;
+}
+
+.article-meta-tags {
+  display: flex;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.article-meta-tags a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.article-main-title {
+  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin-bottom: 50px;
+}
+
+.article-content-flow {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 300;
+}
+
+.article-content-flow p {
+  margin-bottom: 28px;
+}
+
+.article-content-flow h2, 
+.article-content-flow h3 {
+  color: #ffffff;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 48px 0 20px;
+}
+
+.article-content-flow blockquote {
+  border-left: 2px solid #ffffff;
+  padding-left: 24px;
+  margin: 40px 0;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  color: #ffffff;
+  font-style: italic;
+}
+
+.article-footer-author {
+  margin-top: 80px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border-line);
+}
+
+.author-name {
+  font-size: 1.1rem;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.author-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Bloques de código para artículos técnicos en single.php */
+.article-content-flow pre {
+  background-color: #0b0c0e;
+  border: 1px solid var(--border-line);
+  border-radius: 8px;
+  padding: 24px;
+  overflow-x: auto;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 32px 0;
+  color: #e6edf3;
+}
+
+.article-content-flow code {
+  font-family: inherit;
+}
+
+/* -------------------------------------------------------------
+   Embeds y Videos Responsivos en Artículos (single.php)
+------------------------------------------------------------- */
+
+/* 1. Contenedores de bloques de video de Gutenberg */
+.article-content-flow .wp-block-embed,
+.article-content-flow figure.wp-block-embed-youtube,
+.article-content-flow .wp-block-video {
+  width: 100%;
+  max-width: 100%;
+  margin: 40px 0;
+  clear: both;
+}
+
+/* 2. El iframe o video en sí mismo */
+.article-content-flow iframe,
+.article-content-flow video,
+.article-content-flow .wp-block-embed__wrapper iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block;
+  border-radius: 8px; /* Bordes suaves acordes al diseño */
+  aspect-ratio: 16 / 9; /* Mantiene la proporción panorámica sin deformar */
+  height: auto !important;
+  border: 0;
+}
+
+/* 3. Evitar márgenes sobrantes que orillan la figura */
+.article-content-flow figure {
+  margin-left: 0;
+  margin-right: 0;
+}
+===== ./assets/css/services.css =====
+:root {
+  --hero-bg: #8c8f94;
+  --dark-bg: #141517;
+  --text-white: #ffffff;
+  --text-dim-white: rgba(255, 255, 255, 0.85);
+  --border-subtle: rgba(255, 255, 255, 0.18);
+  --font-stack: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ease-snellenberg: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--hero-bg);
+  color: var(--text-white);
+  font-family: var(--font-stack);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* =========================================
+   PRELOADER (SALUDOS MULTILINGÜES)
+   ========================================= */
+.preloader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--dark-bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.preloader-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #ffffff;
+  font-size: clamp(2.4rem, 4.5vw, 4rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.preloader-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* =========================================
+   HEADER (ENCABEZADOS CON 1-2 PUNTOS MÁS DE TAMAÑO)
+   ========================================= */
+.site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 42px 4.5vw;
+  z-index: 100;
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-white);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.main-nav {
+  display: flex;
+  gap: 40px;
+}
+
+.nav-item {
+  text-decoration: none;
+  color: var(--text-white);
+  font-size: 1.18rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  opacity: 0.95;
+  transition: opacity 0.25s ease;
+}
+
+.nav-item:hover {
+  opacity: 0.55;
+}
+
+/* =========================================
+   HERO SECTION (ALINEACIÓN EXACTA DE COLUMNAS)
+   ========================================= */
+.hero-section {
+  position: relative;
+  height: 100vh;
+  min-height: 720px;
+  background-color: var(--hero-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.hero-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 4.5vw;
+  max-width: 1800px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+/* =========================================
+   HERO LOCATION PILL (ESTILO SNELLENBERG)
+   ========================================= */
+.hero-location-pill {
+  position: absolute;
+  left: 0;
+  top: 48%;
+  transform: translateY(-50%);
+  background: #1c1d20;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.1rem 1.2rem 1.1rem 2.8rem;
+  border-radius: 0 100px 100px 0;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.loc-text {
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Círculo del globo proporcional con rotación restaurada */
+.globe-icon {
+  width: 74px;
+  height: 74px;
+  background: #888888;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.globe-svg {
+  width: 32px;
+  height: 32px;
+  stroke: #ffffff;
+  animation: rotateGlobe 10s linear infinite; /* Animación restaurada */
+}
+
+@keyframes rotateGlobe {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Rol / Tagline (Mismo eje vertical que Located) */
+.hero-role-wrap {
+  position: absolute;
+  right: 4.5vw;
+  top: 48%;
+  transform: translateY(-50%);
+  text-align: left;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.hero-arrow {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  color: var(--text-white);
+}
+
+.hero-role {
+  font-size: clamp(1.9rem, 2.7vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--text-white);
+}
+
+/* Retrato Centrado */
+.hero-portrait-wrapper {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(480px, 58vw, 880px);
+  height: 94vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hero-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+/* Marquesina Gigante */
+.hero-slider-wrap {
+  position: absolute;
+  bottom: 4vh;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  z-index: 10;
+  pointer-events: none;
+  padding-bottom: 30px;
+}
+
+.hero-slider {
+  display: flex;
+  width: fit-content;
+  will-change: transform;
+}
+
+.slider-text {
+  font-size: clamp(6.5rem, 16vw, 15rem);
+  font-weight: 400;
+  color: #ffffff;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  padding-right: 50px;
+}
+
+/* =========================================
+   SECCIÓN SERVICIOS
+   ========================================= */
+.work-section {
+  background-color: var(--dark-bg);
+  color: #ffffff;
+  padding: 140px 5vw;
+  position: relative;
+  z-index: 30;
+}
+
+.work-container {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.work-header {
+  margin-bottom: 70px;
+}
+
+.label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.5);
+  display: block;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.service-item {
+  border-top: 1px solid var(--border-subtle);
+  transition: opacity 0.35s ease;
+}
+
+.service-item:last-child {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.service-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 44px 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.4s var(--ease-snellenberg);
+}
+
+.service-content-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  margin-right: 50px;
+}
+
+.service-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+}
+
+.service-num {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.service-name {
+  font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  transition: transform 0.4s var(--ease-snellenberg);
+}
+
+.service-category {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.service-arrow {
+  font-size: 1.8rem;
+  opacity: 0.35;
+  transition:
+    transform 0.4s var(--ease-snellenberg),
+    opacity 0.3s ease;
+}
+
+.service-item:hover .service-link {
+  transform: translateX(18px);
+}
+
+.service-item:hover .service-arrow {
+  opacity: 1;
+  transform: translate(6px, -6px);
+}
+
+.services-list:hover .service-item:not(:hover) {
+  opacity: 0.3;
+}
+
+/* Modal Flotante */
+.modal-preview-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 380px;
+  height: 250px;
+  border-radius: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0;
+  transform: scale(0);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal-preview-slider {
+  width: 100%;
+  height: calc(250px * 3);
+  position: relative;
+}
+
+.modal-media-item {
+  width: 380px;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.modal-media-item:nth-child(1) {
+  background: linear-gradient(135deg, #1d2671, #c33764);
+}
+.modal-media-item:nth-child(2) {
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+}
+.modal-media-item:nth-child(3) {
+  background: linear-gradient(135deg, #141e30, #243b55);
+}
+
+===== ./assets/js/main.js =====
+document.addEventListener("DOMContentLoaded", () => {
+  // 1. Preloader con saludos multi-idioma
+  const words = [
+    "Hello",
+    "Bonjour",
+    "Ciao",
+    "Olá",
+    "Hallo",
+    "Привет",
+    "你好",
+    "안녕하세요",
+    "नमस्ते",
+    "नमः",
+    "مرحباً",
+    "שלום",
+    "Imanalla",
+    "Hola",
+  ];
+
+  const textEl = document.querySelector("#preloaderText");
+  const overlay = document.querySelector("#preloader");
+  let currentIndex = 0;
+
+  if (textEl && overlay && typeof gsap !== "undefined") {
+    const wordInterval = setInterval(() => {
+      currentIndex++;
+      if (currentIndex < words.length) {
+        textEl.textContent = words[currentIndex];
+      } else {
+        clearInterval(wordInterval);
+        gsap.to(overlay, {
+          yPercent: -100,
+          duration: 0.8,
+          ease: "power3.inOut",
+          onComplete: () => {
+            overlay.style.display = "none";
+          },
+        });
+      }
+    }, 150);
+  }
+
+  // 2. Detección automática de ubicación
+  const locationEl = document.querySelector("#userLocation");
+  if (locationEl) {
+    fetch("https://ipapi.co/json/")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.country_name) {
+          const city = data.city || "Guayaquil";
+          locationEl.innerHTML = `Located<br>in ${city},<br>${data.country_name}`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  // 3. Lenis Smooth Scroll
+  if (typeof Lenis !== "undefined") {
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+
+    if (typeof ScrollTrigger !== "undefined") {
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+    }
+  }
+
+  // 4. Marquesina Gigante Continua
+  const slider = document.querySelector("#heroSlider");
+  if (slider && typeof gsap !== "undefined") {
+    let xPercent = 0;
+    const direction = -1;
+    const speed = 0.025;
+
+    const animateMarquee = () => {
+      if (xPercent <= -50) xPercent = 0;
+      if (xPercent > 0) xPercent = -50;
+      gsap.set(slider, { xPercent: xPercent });
+      xPercent += speed * direction;
+      requestAnimationFrame(animateMarquee);
+    };
+    requestAnimationFrame(animateMarquee);
+  }
+
+  // 5. Modal Flotante Magnético para Proyectos / Servicios
+  const modal = document.querySelector("#previewModal");
+  const previewSlider = document.querySelector("#previewSlider");
+  const items = document.querySelectorAll(".service-item");
+  const modalHeight = 250;
+
+  if (modal && previewSlider && items.length && typeof gsap !== "undefined") {
+    const setX = gsap.quickTo(modal, "x", {
+      duration: 0.45,
+      ease: "power2.out",
+    });
+    const setY = gsap.quickTo(modal, "y", {
+      duration: 0.45,
+      ease: "power2.out",
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      setX(e.clientX - 150);
+      setY(e.clientY - 120);
+    });
+
+    items.forEach((item) => {
+      const index = parseInt(item.dataset.index || 0, 10);
+
+      item.addEventListener("mouseenter", () => {
+        gsap.to(modal, {
+          scale: 1,
+          opacity: 1,
+          duration: 0.35,
+          ease: "power3.out",
+        });
+        gsap.to(previewSlider, {
+          y: -(index * modalHeight),
+          duration: 0.45,
+          ease: "power3.out",
+        });
+      });
+
+      item.addEventListener("mouseleave", () => {
+        gsap.to(modal, {
+          scale: 0,
+          opacity: 0,
+          duration: 0.3,
+          ease: "power3.out",
+        });
+      });
+    });
+  }
+
+  // 6. Barra de progreso de lectura
+  const progressBar = document.querySelector("#readingProgress");
+  if (progressBar) {
+    window.addEventListener("scroll", () => {
+      const totalScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progress = (window.scrollY / totalScroll) * 100;
+      progressBar.style.width = `${progress}%`;
+    });
+  }
+
+  // 7. Filtro de categorías del Blog
+  const catButtons = document.querySelectorAll(".cat-pill");
+  const postRows = document.querySelectorAll(".blog-post-row");
+
+  if (catButtons.length && postRows.length) {
+    catButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        catButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const selectedCat = btn.dataset.category;
+
+        postRows.forEach((row) => {
+          if (selectedCat === "all" || row.dataset.cat === selectedCat) {
+            row.style.display = "block";
+          } else {
+            row.style.display = "none";
+          }
+        });
+      });
+    });
+  }
+});
+
+===== ./front-page.php =====
+<?php
+
+/**
+ * Template Name: Front Page
+ */
+get_header();
+?>
+
+<!-- Preloader interactivo con saludos internacionales -->
+<div class="preloader-overlay" id="preloader" aria-hidden="true">
+    <div class="preloader-content">
+        <span class="preloader-dot"></span>
+        <span class="preloader-word" id="preloaderText">Hello</span>
+    </div>
+</div>
+
+<main>
+    <!-- Hero Section Principal -->
+    <section class="hero-section">
+        <div class="hero-container">
+
+            <!-- Píldora de Ubicación con Ciudad -->
+            <div class="hero-location-pill">
+                <span class="loc-text" id="userLocation">Located<br>in Ecuador</span>
+                <div class="globe-icon" aria-hidden="true">
+                    <svg class="globe-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Columna derecha: Flecha y Rol -->
+            <div class="hero-role-wrap">
+                <div class="hero-arrow">↘</div>
+                <h2 class="hero-role">Freelance<br>Designer & Developer</h2>
+            </div>
+
+            <!-- Retrato Central -->
+            <div class="hero-portrait-wrapper">
+                <img src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/profile.png"
+                    alt="David Layana"
+                    class="hero-portrait">
+            </div>
+
+        </div>
+
+        <!-- Marquesina Tipográfica Gigante -->
+        <div class="hero-slider-wrap" aria-hidden="true">
+            <div class="hero-slider" id="heroSlider">
+                <p class="slider-text">David Layana — Web Studio — David Layana — Web Studio — </p>
+                <p class="slider-text">David Layana — Web Studio — David Layana — Web Studio — </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase de Servicios -->
+    <?php get_template_part('template-parts/services-showcase'); ?>
+</main>
+
+<?php wp_footer(); ?>
+</body>
+
+</html>
+===== ./functions.php =====
+<?php
+
+declare(strict_types=1);
+
+add_action('init', function () {
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('wp_print_styles', 'print_emoji_styles');
+    remove_action('wp_head', 'wp_generator');
+    remove_action('wp_head', 'wlwmanifest_link');
+    remove_action('wp_head', 'rsd_link');
+
+    // 1. Registrar Custom Post Type: Work / Proyectos
+    register_post_type('work', [
+        'labels' => [
+            'name'               => 'Work (Proyectos)',
+            'singular_name'      => 'Proyecto',
+            'add_new'            => 'Añadir Proyecto',
+            'add_new_item'       => 'Añadir Nuevo Proyecto',
+            'edit_item'          => 'Editar Proyecto',
+            'new_item'           => 'Nuevo Proyecto',
+            'view_item'          => 'Ver Caso de Estudio',
+            'search_items'       => 'Buscar Proyectos',
+            'not_found'          => 'No hay proyectos aún',
+            'menu_name'          => 'Work',
+        ],
+        'public'       => true,
+        'has_archive'  => 'work',
+        'rewrite'      => ['slug' => 'work', 'with_front' => false],
+        'menu_icon'    => 'dashicons-portfolio',
+        'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'],
+        'show_in_rest' => true,
+    ]);
+
+    // 2. Taxonomía Jerárquica: Especialidades
+    register_taxonomy('specialty', ['work'], [
+        'labels' => [
+            'name'          => 'Especialidades',
+            'singular_name' => 'Especialidad',
+            'add_new_item'  => 'Añadir Nueva Especialidad',
+        ],
+        'hierarchical'      => true,
+        'public'            => true,
+        'show_admin_column' => true,
+        'show_in_rest'      => true,
+        'rewrite'           => ['slug' => 'especialidad'],
+    ]);
+
+    // 3. Taxonomía No Jerárquica: Etiquetas Técnicas
+    register_taxonomy('work_tag', ['work'], [
+        'labels' => [
+            'name'          => 'Etiquetas Técnicas',
+            'singular_name' => 'Etiqueta Técnica',
+        ],
+        'hierarchical'      => false,
+        'public'            => true,
+        'show_admin_column' => true,
+        'show_in_rest'      => true,
+    ]);
+});
+
+// Soporte para imágenes destacadas
+add_action('after_setup_theme', function () {
+    add_theme_support('post-thumbnails');
+    add_image_size('work-hero', 1400, 800, true);
+});
+
+// Meta Box Nativo posicionado arriba para máxima comodidad
+add_action('add_meta_boxes', function () {
+    add_meta_box(
+        'studio_work_details',
+        '⚙️ Detalles del Caso de Estudio (David Layana Studio)',
+        'studio_render_work_metabox',
+        'work',
+        'normal', // Posición principal
+        'high'    // Prioridad alta para que esté arriba
+    );
+});
+
+function studio_render_work_metabox(\WP_Post $post): void
+{
+    wp_nonce_field('studio_save_work_meta', 'studio_work_nonce');
+
+    $client    = get_post_meta($post->ID, '_work_client', true);
+    $role      = get_post_meta($post->ID, '_work_role', true);
+    $location  = get_post_meta($post->ID, '_work_location', true) ?: 'Ecuador';
+    $year      = get_post_meta($post->ID, '_work_year', true) ?: date('Y');
+    $live_url  = get_post_meta($post->ID, '_work_live_url', true);
+    $challenge = get_post_meta($post->ID, '_work_challenge', true);
+?>
+    <style>
+        .studio-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .studio-meta-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .studio-meta-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .studio-meta-field label {
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #1d2327;
+        }
+
+        .studio-meta-field input,
+        .studio-meta-field textarea {
+            padding: 10px;
+            border: 1px solid #8c8f94;
+            border-radius: 6px;
+            width: 100%;
+            background: #f9f9f9;
+        }
+    </style>
+    <div class="studio-meta-grid">
+        <div class="studio-meta-field">
+            <label for="work_client">Cliente / Marca</label>
+            <input type="text" id="work_client" name="work_client" value="<?php echo esc_attr((string) $client); ?>" placeholder="Ej. ArthaTech S.A.S.">
+        </div>
+        <div class="studio-meta-field">
+            <label for="work_role">Rol / Servicios Prestados</label>
+            <input type="text" id="work_role" name="work_role" value="<?php echo esc_attr((string) $role); ?>" placeholder="Ej. Lead Full-Stack Web Developer">
+        </div>
+        <div class="studio-meta-field">
+            <label for="work_location">Ubicación</label>
+            <input type="text" id="work_location" name="work_location" value="<?php echo esc_attr((string) $location); ?>" placeholder="Ej. Guayaquil, Ecuador">
+        </div>
+        <div class="studio-meta-field">
+            <label for="work_year">Año</label>
+            <input type="text" id="work_year" name="work_year" value="<?php echo esc_attr((string) $year); ?>" placeholder="2026">
+        </div>
+        <div class="studio-meta-field full">
+            <label for="work_live_url">Enlace al Sitio en Vivo (Live Site URL)</label>
+            <input type="url" id="work_live_url" name="work_live_url" value="<?php echo esc_url((string) $live_url); ?>" placeholder="https://arthatechec.com">
+        </div>
+        <div class="studio-meta-field full">
+            <label for="work_challenge">Resumen del Reto (Se muestra destacado antes de las capturas)</label>
+            <textarea id="work_challenge" name="work_challenge" rows="3" placeholder="Describe el reto técnico..."><?php echo esc_textarea((string) $challenge); ?></textarea>
+        </div>
+    </div>
+<?php
+}
+
+add_action('save_post_work', function (int $post_id) {
+    if (!isset($_POST['studio_work_nonce']) || !wp_verify_nonce($_POST['studio_work_nonce'], 'studio_save_work_meta')) {
+        return;
+    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    $fields = [
+        '_work_client'    => 'sanitize_text_field',
+        '_work_role'      => 'sanitize_text_field',
+        '_work_location'  => 'sanitize_text_field',
+        '_work_year'      => 'sanitize_text_field',
+        '_work_live_url'  => 'esc_url_raw',
+        '_work_challenge' => 'sanitize_textarea_field',
+    ];
+
+    foreach ($fields as $meta_key => $sanitizer) {
+        $input_name = ltrim($meta_key, '_');
+        if (isset($_POST[$input_name])) {
+            update_post_meta($post_id, $meta_key, $sanitizer($_POST[$input_name]));
+        }
+    }
+});
+
+add_action('wp_enqueue_scripts', function () {
+    $version = '3.3.5';
+    wp_enqueue_style('studio-services', get_template_directory_uri() . '/assets/css/services.css', [], $version);
+    wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js', [], '3.12.5', true);
+    wp_enqueue_script('gsap-scrolltrigger', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js', ['gsap'], '3.12.5', true);
+    wp_enqueue_script('lenis', 'https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js', [], '1.0.42', true);
+    wp_enqueue_script('studio-main', get_template_directory_uri() . '/assets/js/main.js', ['gsap', 'gsap-scrolltrigger', 'lenis'], $version, true);
+    wp_enqueue_style('studio-blog', get_template_directory_uri() . '/assets/css/blog.css', ['studio-services'], $version);
+});
+
+===== ./header.php =====
+<?php
+
+/**
+ * Header unificado para el tema custom-studio
+ */
+?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+
+<head>
+    <meta charset="<?php bloginfo('charset'); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php wp_title('—', true, 'right'); ?> <?php bloginfo('name'); ?></title>
+    <?php wp_head(); ?>
+</head>
+
+<body <?php body_class(); ?>>
+    <div class="reading-progress-bar" id="readingProgress"></div>
+
+    <header class="site-header site-header-sticky">
+        <div class="header-inner">
+            <a href="<?php echo esc_url(home_url('/')); ?>" class="logo">
+                <span class="copy-symbol">©</span>
+                <span class="logo-text">Code by David Layana</span>
+            </a>
+            <nav class="main-nav">
+                <a href="<?php echo esc_url(home_url('/')); ?>" class="nav-item">Home</a>
+                <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="nav-item <?php echo (is_post_type_archive('work') || is_singular('work')) ? 'active' : ''; ?>">Work</a>
+                <a href="<?php echo esc_url(home_url('/blog/')); ?>" class="nav-item">Blog</a>
+                <a href="<?php echo esc_url(home_url('/#about')); ?>" class="nav-item">About</a>
+                <a href="<?php echo esc_url(home_url('/#contact')); ?>" class="nav-item">Contact</a>
+            </nav>
+        </div>
+    </header>
+===== ./home.php =====
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+  <meta charset="<?php bloginfo('charset'); ?>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pensamiento & Artículos — <?php bloginfo('name'); ?></title>
+  <?php wp_head(); ?>
+</head>
+<body <?php body_class('blog-archive-body'); ?>>
+
+  <!-- Header Superior -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="<?php echo esc_url(home_url('/')); ?>" class="logo">
+        <span class="copy-symbol">©</span>
+        <span class="logo-text">Code by David Layana</span>
+      </a>
+      <nav class="main-nav">
+        <a href="<?php echo esc_url(home_url('/#work')); ?>" class="nav-item">Work</a>
+        <a href="<?php echo esc_url(home_url('/blog/')); ?>" class="nav-item active">Blog</a>
+        <a href="<?php echo esc_url(home_url('/#about')); ?>" class="nav-item">About</a>
+        <a href="<?php echo esc_url(home_url('/#contact')); ?>" class="nav-item">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="blog-main-wrapper">
+    <header class="blog-header-section">
+      <span class="label">( Pensamiento, Diseño & Era Digital )</span>
+      <h1 class="blog-main-title">Escritos & Criterio</h1>
+      
+      <!-- Selector de las 4 líneas editoriales -->
+      <nav class="blog-categories-nav">
+        <button class="cat-pill active" data-category="all">Todos</button>
+        <button class="cat-pill" data-category="diseno-criterio">Diseño & Criterio</button>
+        <button class="cat-pill" data-category="ia-tecnologia">IA & Sociedad</button>
+        <button class="cat-pill" data-category="estrategia-negocios">Estrategia B2B</button>
+        <button class="cat-pill" data-category="ensayo-pensamiento">Ensayos</button>
+      </nav>
+    </header>
+
+    <!-- Lista Dinámica de Artículos -->
+    <section class="blog-list-section">
+      <?php if (have_posts()) : ?>
+        <div class="blog-articles-list">
+          <?php while (have_posts()) : the_post(); 
+            $categories = get_the_category();
+            $cat_slug = !empty($categories) ? esc_attr($categories[0]->slug) : 'general';
+            $cat_name = !empty($categories) ? esc_html($categories[0]->name) : 'General';
+            $word_count = str_word_count(strip_tags(get_the_content()));
+            $read_time = ceil($word_count / 200);
+          ?>
+            <article class="blog-post-row" data-cat="<?php echo $cat_slug; ?>">
+              <a href="<?php the_permalink(); ?>" class="blog-post-link">
+                <div class="blog-post-meta-left">
+                  <span class="blog-post-year"><?php echo get_the_date('Y'); ?></span>
+                  <span class="blog-post-cat"><?php echo $cat_name; ?></span>
+                </div>
+                
+                <h2 class="blog-post-title"><?php the_title(); ?></h2>
+                
+                <div class="blog-post-meta-right">
+                  <span class="blog-read-time"><?php echo max(1, $read_time); ?> min read</span>
+                  <span class="blog-arrow" aria-hidden="true">↗</span>
+                </div>
+              </a>
+            </article>
+          <?php endwhile; ?>
+        </div>
+      <?php else : ?>
+        <p class="no-posts-msg">No hay publicaciones disponibles todavía.</p>
+      <?php endif; ?>
+    </section>
+  </main>
+
+  <?php wp_footer(); ?>
+</body>
+</html>
+===== ./index.php =====
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+
+<head>
+  <meta charset="<?php bloginfo('charset'); ?>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>David Layana — Freelance Designer & Developer</title>
+  <?php wp_head(); ?>
+</head>
+
+<body <?php body_class(); ?>>
+
+  <!-- Preloader interactivo con saludos internacionales -->
+  <div class="preloader-overlay" id="preloader" aria-hidden="true">
+    <div class="preloader-content">
+      <span class="preloader-dot"></span>
+      <span class="preloader-word" id="preloaderText">Hello</span>
+    </div>
+  </div>
+
+  <!-- Header Superior -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="<?php echo esc_url(home_url('/')); ?>" class="logo">
+        <span class="copy-symbol">©</span>
+        <span class="logo-text">Code by David Layana</span>
+      </a>
+      <nav class="main-nav">
+        <a href="#work" class="nav-item">Work</a>
+        <a href="<?php echo esc_url(home_url('/blog/')); ?>" class="nav-item">Blog</a>
+        <a href="#about" class="nav-item">About</a>
+        <a href="#contact" class="nav-item">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section Principal -->
+    <section class="hero-section">
+      <div class="hero-container">
+
+        <!-- Píldora de Ubicación (Alineada al mismo nivel que Freelance) -->
+        <div class="hero-location-pill">
+          <span class="loc-text" id="userLocation">Located<br>in Ecuador</span>
+          <div class="globe-icon" aria-hidden="true">
+            <svg class="globe-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Flecha y Rol alineados con Located -->
+        <div class="hero-role-wrap">
+          <div class="hero-arrow">↘</div>
+          <h2 class="hero-role">Freelance<br>Designer & Developer</h2>
+        </div>
+
+        <!-- Retrato Central -->
+        <div class="hero-portrait-wrapper">
+          <img src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/profile.png"
+            alt="David Layana"
+            class="hero-portrait">
+        </div>
+
+      </div>
+
+      <!-- Marquesina Tipográfica Gigante (Delante de la silueta, sin recortes en descendentes) -->
+      <div class="hero-slider-wrap" aria-hidden="true">
+        <div class="hero-slider" id="heroSlider">
+          <p class="slider-text">David Layana — Web Studio — David Layana — Web Studio — </p>
+          <p class="slider-text">David Layana — Web Studio — David Layana — Web Studio — </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Showcase de Servicios -->
+    <?php get_template_part('template-parts/services-showcase'); ?>
+  </main>
+
+  <?php wp_footer(); ?>
+</body>
+
+</html>
+===== ./single.php =====
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+  <meta charset="<?php bloginfo('charset'); ?>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?php the_title(); ?> — David Layana</title>
+  <?php wp_head(); ?>
+</head>
+<body <?php body_class('single-article-body'); ?>>
+
+  <!-- Barra de progreso de lectura interactiva -->
+  <div class="reading-progress-bar" id="readingProgress"></div>
+
+  <!-- Header Superior -->
+  <header class="site-header site-header-sticky">
+    <div class="header-inner">
+      <a href="<?php echo esc_url(home_url('/')); ?>" class="logo">
+        <span class="copy-symbol">©</span>
+        <span class="logo-text">Code by David Layana</span>
+      </a>
+      <nav class="main-nav">
+        <a href="<?php echo esc_url(home_url('/#work')); ?>" class="nav-item">Work</a>
+        <a href="<?php echo esc_url(home_url('/blog/')); ?>" class="nav-item active">Blog</a>
+        <a href="<?php echo esc_url(home_url('/#about')); ?>" class="nav-item">About</a>
+        <a href="<?php echo esc_url(home_url('/#contact')); ?>" class="nav-item">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <?php if (have_posts()) : while (have_posts()) : the_post(); ?>
+    <article class="single-article-container">
+      <header class="article-hero-header">
+        <a href="<?php echo esc_url(home_url('/blog/')); ?>" class="back-link">← Volver al índice</a>
+        
+        <div class="article-meta-tags">
+          <span class="article-date"><?php echo get_the_date('j F, Y'); ?></span>
+          <span class="meta-separator">•</span>
+          <span class="article-cat"><?php the_category(', '); ?></span>
+        </div>
+
+        <h1 class="article-main-title"><?php the_title(); ?></h1>
+      </header>
+
+      <!-- Contenido del Artículo redactado desde WP / Móvil -->
+      <div class="article-content-flow">
+        <?php the_content(); ?>
+      </div>
+
+      <footer class="article-footer-author">
+        <div class="author-box">
+          <span class="author-name">David Layana</span>
+          <p class="author-desc">Diseñador y desarrollador enfocado en criterio visual, arquitectura web y automatizaciones de IA.</p>
+        </div>
+      </footer>
+    </article>
+  <?php endwhile; endif; ?>
+
+  <?php wp_footer(); ?>
+</body>
+</html>
+===== ./single-work.php =====
+<?php
+
+/**
+ * Template Name: Single Work
+ */
+get_header();
+
+if (have_posts()) : while (have_posts()) : the_post();
+        $client      = get_post_meta(get_the_ID(), '_work_client', true) ?: get_the_title();
+        $role        = get_post_meta(get_the_ID(), '_work_role', true) ?: 'Design & Development';
+        $location    = get_post_meta(get_the_ID(), '_work_location', true) ?: 'Ecuador';
+        $year        = get_post_meta(get_the_ID(), '_work_year', true) ?: get_the_date('Y');
+        $live_url    = get_post_meta(get_the_ID(), '_work_live_url', true);
+        $challenge   = get_post_meta(get_the_ID(), '_work_challenge', true);
+        $gallery_raw = get_post_meta(get_the_ID(), '_work_gallery', true);
+        $tags        = get_the_terms(get_the_ID(), 'work_tag');
+?>
+
+        <style>
+            body {
+                background-color: #0a0a0a !important;
+                color: #ffffff;
+            }
+
+            .work-meta-columns {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 32px;
+                margin-top: 48px;
+                position: relative;
+            }
+
+            .work-meta-col {
+                border-top: 1px solid rgba(255, 255, 255, 0.2);
+                padding-top: 18px;
+            }
+
+            .work-meta-label {
+                display: block;
+                font-size: 0.72rem;
+                text-transform: uppercase;
+                letter-spacing: 0.14em;
+                color: rgba(255, 255, 255, 0.45);
+                margin-bottom: 12px;
+            }
+
+            .work-meta-value {
+                font-size: 1.05rem;
+                color: #ffffff;
+            }
+
+            /* Orbe flotante con posicionamiento fijo absoluto a la derecha */
+            .live-site-orb-fixed {
+                position: fixed !important;
+                bottom: 50px !important;
+                right: 50px !important;
+                z-index: 999999 !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                width: 130px;
+                height: 130px;
+                border-radius: 50%;
+                background-color: #455ce9;
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 0.95rem;
+                font-weight: 500;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+                transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1), background-color 0.3s ease;
+            }
+
+            .live-site-orb-fixed:hover {
+                transform: scale(1.1);
+                background-color: #334bd3;
+                color: #ffffff;
+            }
+
+            .work-challenge-box {
+                margin: 56px 0 48px;
+                padding: 36px;
+                background: rgba(255, 255, 255, 0.03);
+                border-left: 3px solid #455ce9;
+                border-radius: 0 12px 12px 0;
+            }
+
+            .work-tags-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-top: 36px;
+            }
+
+            .work-tag-badge {
+                padding: 6px 14px;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                border-radius: 100px;
+                font-size: 0.85rem;
+                color: rgba(255, 255, 255, 0.8);
+            }
+
+            .work-secondary-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px;
+                margin: 48px 0;
+            }
+
+            .work-grid-item {
+                border-radius: 10px;
+                overflow: hidden;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                transition: transform 0.30s ease;
+            }
+
+            .work-grid-item:hover {
+                transform: translateY(-4px);
+            }
+
+            .work-grid-item img {
+                width: 100%;
+                height: 280px;
+                object-fit: cover;
+                display: block;
+            }
+
+            @media (max-width: 768px) {
+                .work-meta-columns {
+                    grid-template-columns: 1fr;
+                }
+
+                .work-secondary-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .live-site-orb-fixed {
+                    width: 100px;
+                    height: 100px;
+                    bottom: 20px;
+                    right: 20px;
+                }
+            }
+        </style>
+
+        <!-- Botón Live Site Flotante Fijo a la Derecha -->
+        <?php if ($live_url) : ?>
+            <a href="<?php echo esc_url($live_url); ?>" target="_blank" rel="noopener noreferrer" class="live-site-orb-fixed">
+                Live site ↗
+            </a>
+        <?php endif; ?>
+
+        <article class="single-article-container" style="max-width: 1100px; margin: 0 auto; padding: 120px 24px 80px;">
+            <header class="article-hero-header" style="margin-bottom: 48px;">
+                <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="back-link" style="color: rgba(255,255,255,0.6); text-decoration: none; display: inline-block; margin-bottom: 24px;">← Volver a Work</a>
+
+                <h1 class="article-main-title" style="font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; font-weight: 400; color: #ffffff; margin-bottom: 0;"><?php the_title(); ?></h1>
+
+                <!-- Columnas de Metadatos -->
+                <div class="work-meta-columns">
+                    <div class="work-meta-col">
+                        <span class="work-meta-label">Rol / Servicios</span>
+                        <span class="work-meta-value"><?php echo esc_html($role); ?></span>
+                    </div>
+                    <div class="work-meta-col">
+                        <span class="work-meta-label">Cliente</span>
+                        <span class="work-meta-value"><?php echo esc_html($client); ?></span>
+                    </div>
+                    <div class="work-meta-col">
+                        <span class="work-meta-label">Ubicación & Año</span>
+                        <span class="work-meta-value"><?php echo esc_html($location . ' © ' . $year); ?></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Imagen Destacada Principal (Hero) -->
+            <?php
+            $hero_img_url = get_the_post_thumbnail_url(get_the_ID(), 'full');
+            if (!$hero_img_url && has_post_thumbnail()) {
+                $hero_img_url = wp_get_attachment_url(get_post_thumbnail_id());
+            }
+            if ($hero_img_url) :
+            ?>
+                <div style="margin: 48px 0; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12);">
+                    <img src="<?php echo esc_url($hero_img_url); ?>" alt="<?php the_title_attribute(); ?>" style="width: 100%; height: auto; display: block; object-fit: cover; max-height: 600px;">
+                </div>
+            <?php endif; ?>
+
+            <!-- Resumen del Reto Técnico -->
+            <?php if ($challenge) : ?>
+                <section class="work-challenge-box">
+                    <span class="work-meta-label" style="color:#8ea2ff;">El Reto & Decisiones de Arquitectura</span>
+                    <p style="font-size:1.2rem; line-height:1.65; color:rgba(255,255,255,0.92); margin:0;">
+                        <?php echo nl2br(esc_html($challenge)); ?>
+                    </p>
+                </section>
+            <?php endif; ?>
+
+            <!-- Contenido Principal -->
+            <div class="article-content-flow" style="color: rgba(255,255,255,0.85); font-size: 1.1rem; line-height: 1.7;">
+                <?php the_content(); ?>
+            </div>
+
+            <!-- Cuadrícula Automática de Capturas Secundarias (Galería) -->
+            <?php if (!empty($gallery_raw)) :
+                $gallery_urls = preg_split('/[\r\n,]+/', $gallery_raw);
+                $gallery_urls = array_map('trim', $gallery_urls);
+                $gallery_urls = array_filter($gallery_urls);
+
+                if (!empty($gallery_urls)) :
+            ?>
+                    <div class="work-secondary-grid">
+                        <?php foreach ($gallery_urls as $img_url) : ?>
+                            <div class="work-grid-item">
+                                <img src="<?php echo esc_url($img_url); ?>" alt="Detalle del proyecto">
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+            <?php
+                endif;
+            endif;
+            ?>
+
+            <!-- Etiquetas Técnicas -->
+            <?php if (!empty($tags) && !is_wp_error($tags)) : ?>
+                <div class="work-tags-list">
+                    <?php foreach ($tags as $tag) : ?>
+                        <span class="work-tag-badge"><?php echo esc_html($tag->name); ?></span>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <footer class="article-footer-author" style="margin-top: 80px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 32px;">
+                <div class="author-box">
+                    <span class="author-name" style="font-weight: 600; color: #fff;">David Layana — Web Studio</span>
+                    <p class="author-desc" style="color: rgba(255,255,255,0.5); margin: 8px 0 0;">Arquitectura web a medida, comercio electrónico B2B y automatizaciones con IA.</p>
+                </div>
+            </footer>
+        </article>
+
+<?php
+    endwhile;
+endif;
+
+get_footer();
+
+===== ./style.css =====
+/*
+Theme Name: Custom Studio
+Theme URI: https://davidlayana.com
+Author: José David Layana
+Description: Tema a medida con Lenis Scroll y animaciones GSAP estilo Awwwards.
+Version: 1.0.0
+*/
+===== ./template-parts/services-showcase.php =====
+<?php
+$theme_uri = get_template_directory_uri();
+
+$specialties = [
+  [
+    'num'   => '01',
+    'slug'  => 'desarrollo-web-ui-ux',
+    'title' => 'Desarrollo Web & UI/UX',
+    'tech'  => 'GSAP / Lenis / Custom Themes',
+    'video' => $theme_uri . '/assets/videos/web-design.webm',
+  ],
+  [
+    'num'   => '02',
+    'slug'  => 'agentes-ia-flujos-autonomos',
+    'title' => 'Agentes IA & Flujos Autónomos',
+    'tech'  => 'LLMs / APIs / n8n / Python',
+    'video' => $theme_uri . '/assets/videos/ai-agents.webm',
+  ],
+  [
+    'num'   => '03',
+    'slug'  => 'rendimiento-seo-tecnico',
+    'title' => 'Rendimiento & SEO Técnico',
+    'tech'  => 'Core Web Vitals 100 / Arquitectura Limpia',
+    'video' => $theme_uri . '/assets/videos/performance.webm',
+  ],
+];
+
+// Arreglo para almacenar las imágenes destacadas de los proyectos que se rendericen
+$all_projects_media = [];
+?>
+<section class="work-section" id="work">
+  <div class="work-container">
+    <header class="work-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px;">
+      <div>
+        <span class="label">( Servicios & Casos de Estudio )</span>
+        <h2 class="section-title">Soluciones de Próxima Generación</h2>
+      </div>
+      <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" class="nav-item" style="border:1px solid var(--border-subtle); padding:14px 28px; border-radius:100px; font-size:0.95rem;">
+        Ver todos los proyectos ↗
+      </a>
+    </header>
+
+    <div class="services-list" id="servicesList">
+      <?php foreach ($specialties as $idx => $spec) :
+        $projects_query = new WP_Query([
+          'post_type'      => 'work',
+          'posts_per_page' => 6,
+          'orderby'        => 'menu_order date',
+          'order'          => 'DESC',
+          'tax_query'      => [
+            [
+              'taxonomy' => 'specialty',
+              'field'    => 'slug',
+              'terms'    => $spec['slug'],
+            ],
+          ],
+        ]);
+      ?>
+        <article class="service-item" data-index="<?php echo esc_attr((string) $idx); ?>">
+          <button type="button" class="service-link service-accordion-trigger" aria-expanded="false" style="width:100%; background:none; border:none; text-align:left; cursor:pointer; font-family:inherit;">
+            <div class="service-content-wrap">
+              <div class="service-title-wrap">
+                <span class="service-num"><?php echo esc_html($spec['num']); ?></span>
+                <h3 class="service-name"><?php echo esc_html($spec['title']); ?></h3>
+              </div>
+              <span class="service-category"><?php echo esc_html($spec['tech']); ?></span>
+            </div>
+            <div class="service-arrow service-plus" aria-hidden="true" style="font-size:2.2rem; font-weight:300; transition:transform 0.35s ease;">+</div>
+          </button>
+
+          <!-- Panel Desplegable con los Proyectos de esta Especialidad -->
+          <div class="service-accordion-panel" style="max-height:0; overflow:hidden; transition:max-height 0.45s cubic-bezier(0.76, 0, 0.24, 1);">
+            <div style="padding: 0 16px 40px 64px; display:grid; gap:16px;">
+              <?php if ($projects_query->have_posts()) : ?>
+                <?php while ($projects_query->have_posts()) : $projects_query . the_post();
+                  $year      = get_post_meta(get_the_ID(), '_work_year', true);
+                  $role      = get_post_meta(get_the_ID(), '_work_role', true);
+                  $thumb_url = get_the_post_thumbnail_url(get_the_ID(), 'large');
+                  $media_idx = -1;
+
+                  if ($thumb_url) {
+                    $media_idx = count($all_projects_media);
+                    $all_projects_media[] = $thumb_url;
+                  }
+                ?>
+                  <a href="<?php the_permalink(); ?>" class="work-project-row" data-media-idx="<?php echo esc_attr((string) $media_idx); ?>" style="position:relative; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:20px 24px; background:rgba(255,255,255,0.04); border:1px solid var(--border-subtle); border-radius:10px; text-decoration:none; color:#fff; transition:background 0.25s ease;">
+                    <div>
+                      <strong style="font-size:1.25rem; font-weight:400; display:block;"><?php the_title(); ?></strong>
+                      <?php if ($role) : ?>
+                        <span style="font-size:0.9rem; color:rgba(255,255,255,0.55);"><?php echo esc_html($role); ?></span>
+                      <?php endif; ?>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:20px;">
+                      <?php if ($year) : ?>
+                        <span style="font-size:0.9rem; color:rgba(255,255,255,0.5);"><?php echo esc_html($year); ?></span>
+                      <?php endif; ?>
+                      <span style="font-size:1.3rem;">↗</span>
+                    </div>
+                  </a>
+                <?php endwhile;
+                wp_reset_postdata(); ?>
+              <?php else : ?>
+                <p style="color:rgba(255,255,255,0.55); font-size:0.95rem;">
+                  Casos de estudio en preparación para esta especialidad. <a href="<?php echo esc_url(get_post_type_archive_link('work')); ?>" style="color:#fff; text-decoration:underline;">Explorar archivo completo ↗</a>
+                </p>
+              <?php endif; ?>
+            </div>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+
+    <!-- Modal flotante conectado a la imagen destacada de los proyectos -->
+    <div class="modal-preview-wrapper" id="previewModal" aria-hidden="true" style="pointer-events:none; opacity:0; transform:scale(0.8); transition:opacity 0.25s ease, transform 0.25s ease; position:fixed; z-index:9999; width:300px; height:200px; overflow:hidden; border-radius:8px;">
+      <div class="modal-preview-slider" id="previewSlider" style="height:100%; transition:transform 0.3s ease;">
+        <?php if (!empty($all_projects_media)) : ?>
+          <?php foreach ($all_projects_media as $img_url) : ?>
+            <div class="modal-media-item" style="width:100%; height:100%;">
+              <img src="<?php echo esc_url($img_url); ?>" alt="" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+          <?php endforeach; ?>
+        <?php else : ?>
+          <div class="modal-media-item" style="width:100%; height:100%; background:#141517;"></div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Lógica del Acordeón (intacta y respetando tu diseño)
+    const triggers = document.querySelectorAll('.service-accordion-trigger');
+    triggers.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const panel = btn.nextElementSibling;
+        const plus = btn.querySelector('.service-plus');
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+
+        triggers.forEach((other) => {
+          if (other !== btn) {
+            other.setAttribute('aria-expanded', 'false');
+            other.nextElementSibling.style.maxHeight = '0px';
+            other.querySelector('.service-plus').style.transform = 'rotate(0deg)';
+          }
+        });
+
+        if (!isOpen) {
+          btn.setAttribute('aria-expanded', 'true');
+          panel.style.maxHeight = panel.scrollHeight + 'px';
+          plus.style.transform = 'rotate(45deg)';
+        } else {
+          btn.setAttribute('aria-expanded', 'false');
+          panel.style.maxHeight = '0px';
+          plus.style.transform = 'rotate(0deg)';
+        }
+      });
+    });
+
+    // 2. Control de la minipantalla flotante y clics en los proyectos
+    const modal = document.getElementById('previewModal');
+    const slider = document.getElementById('previewSlider');
+    const projectRows = document.querySelectorAll('.work-project-row');
+
+    if (modal && slider && projectRows.length > 0) {
+      window.addEventListener('mousemove', (e) => {
+        modal.style.left = (e.clientX + 20) + 'px';
+        modal.style.top = (e.clientY + 20) + 'px';
+      });
+
+      projectRows.forEach((row) => {
+        const idx = parseInt(row.getAttribute('data-media-idx'), 10);
+
+        row.addEventListener('mouseenter', () => {
+          if (idx >= 0) {
+            slider.style.transform = `translateY(-${idx * 100}%)`;
+            modal.style.opacity = '1';
+            modal.style.transform = 'scale(1)';
+          }
+        });
+
+        row.addEventListener('mouseleave', () => {
+          modal.style.opacity = '0';
+          modal.style.transform = 'scale(0.8)';
+        });
+
+        // Asegura el funcionamiento limpio del enlace al hacer clic
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+      });
+    }
+  });
+</script>

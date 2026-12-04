@@ -3,6 +3,11 @@
 /**
  * Template Name: Front Page
  */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 get_header();
 ?>
 
@@ -15,10 +20,9 @@ get_header();
 </div>
 
 <main>
-    <!-- Hero Section Principal -->
+    <!-- Hero Section Principal (única sección con fondo gris #8c8f94) -->
     <section class="hero-section">
         <div class="hero-container">
-
             <!-- Píldora de Ubicación con Ciudad -->
             <div class="hero-location-pill">
                 <span class="loc-text" id="userLocation">Located<br>in Ecuador</span>
@@ -33,17 +37,17 @@ get_header();
 
             <!-- Columna derecha: Flecha y Rol -->
             <div class="hero-role-wrap">
-                <div class="hero-arrow">↘</div>
-                <h2 class="hero-role">Freelance<br>Designer & Developer</h2>
+                <div class="hero-arrow" aria-hidden="true">↘</div>
+                <h2 class="hero-role">Freelance<br>Designer &amp; Developer</h2>
             </div>
 
             <!-- Retrato Central -->
             <div class="hero-portrait-wrapper">
-                <img src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/profile.png"
+                <img
+                    src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/profile.png"
                     alt="David Layana"
                     class="hero-portrait">
             </div>
-
         </div>
 
         <!-- Marquesina Tipográfica Gigante -->
@@ -55,11 +59,9 @@ get_header();
         </div>
     </section>
 
-    <!-- Showcase de Servicios -->
+    <!-- Showcase de Servicios y Proyectos -->
     <?php get_template_part('template-parts/services-showcase'); ?>
 </main>
 
-<?php wp_footer(); ?>
-</body>
-
-</html>
+<?php
+get_footer();
