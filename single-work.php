@@ -17,6 +17,11 @@ if (have_posts()) : while (have_posts()) : the_post();
 ?>
 
         <style>
+            body {
+                background-color: #0a0a0a !important;
+                color: #ffffff;
+            }
+
             .work-meta-columns {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
@@ -44,7 +49,7 @@ if (have_posts()) : while (have_posts()) : the_post();
                 color: #ffffff;
             }
 
-            /* Orbe flotante forzado con position fixed absoluto a la derecha */
+            /* Orbe flotante con posicionamiento fijo absoluto a la derecha */
             .live-site-orb-fixed {
                 position: fixed !important;
                 bottom: 50px !important;
