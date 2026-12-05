@@ -4,7 +4,37 @@ document.addEventListener("DOMContentLoaded", () => {
   ).matches;
   const useGsap = typeof gsap !== "undefined";
 
-  // 1. Transiciones de Página Fluidas con Cortinilla GSAP (estilo Dennis Snellenberg)
+  // 1. Menú Móvil Fullscreen
+  const mobileTrigger = document.getElementById("mobileMenuTrigger");
+  const mobileClose = document.getElementById("mobileMenuClose");
+  const mobileOverlay = document.getElementById("mobileNavOverlay");
+
+  const setMobileNavOpen = (isOpen) => {
+    if (!mobileOverlay || !mobileTrigger) return;
+    mobileOverlay.classList.toggle("is-open", isOpen);
+    mobileOverlay.setAttribute("aria-hidden", String(!isOpen));
+    mobileTrigger.setAttribute("aria-expanded", String(isOpen));
+    document.body.classList.toggle("mobile-nav-open", isOpen);
+  };
+
+  if (mobileTrigger && mobileOverlay) {
+    mobileTrigger.addEventListener("click", () => {
+      const open = mobileOverlay.classList.contains("is-open");
+      setMobileNavOpen(!open);
+    });
+
+    if (mobileClose) {
+      mobileClose.addEventListener("click", () => setMobileNavOpen(false));
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && mobileOverlay.classList.contains("is-open")) {
+        setMobileNavOpen(false);
+      }
+    });
+  }
+
+  // 2. Transiciones de Página con Curva Elástica / Media Luna (GSAP — Estilo Dennis Snellenberg)
   const cameFromInternalNav =
     sessionStorage.getItem("studio_nav_transition") === "1";
   const pendingNavLabel = sessionStorage.getItem("studio_nav_label") || "";
@@ -13,6 +43,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const transitionOverlay = document.getElementById("pageTransition");
   const transitionLabel = document.getElementById("pageTransitionLabel");
+  const transitionCurveTop = document.getElementById("pageTransitionCurveTop");
+  const transitionCurveBottom = document.getElementById(
+    "pageTransitionCurveBottom",
+  );
   const transitionInner = transitionOverlay
     ? transitionOverlay.querySelector(".page-transition-inner")
     : null;
@@ -38,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return text.length > 26 ? `${text.slice(0, 26)}…` : text || "Studio";
   };
 
-  // Animación de ENTRADA cuando venimos de otra ruta interna
+  // Animación de ENTRADA (subida de cortinilla con borde inferior curvo elástico)
   if (
     transitionOverlay &&
     transitionLabel &&
@@ -49,38 +83,57 @@ document.addEventListener("DOMContentLoaded", () => {
     const entryLabel =
       pendingNavLabel || document.body.dataset.pageLabel || "Home";
     transitionLabel.textContent = entryLabel;
+    transitionOverlay.classList.add("is-active");
 
-    gsap.set(transitionOverlay, { yPercent: 0 });
-    if (transitionInner) {
-      gsap.set(transitionInner, { opacity: 1, y: 0 });
-    }
+    gsap.set(transitionOverlay, { y: "0vh" });
+    if (transitionCurveTop) gsap.set(transitionCurveTop, { height: "0vh" });
+    if (transitionCurveBottom)
+      gsap.set(transitionCurveBottom, { height: "18vh" });
+    if (transitionInner) gsap.set(transitionInner, { opacity: 1, y: 0 });
 
-    const enterTl = gsap.timeline();
+    const enterTl = gsap.timeline({
+      onComplete: () => {
+        transitionOverlay.classList.remove("is-active");
+        gsap.set(transitionOverlay, { y: "125vh" });
+        if (transitionCurveBottom)
+          gsap.set(transitionCurveBottom, { height: "0vh" });
+      },
+    });
+
     if (transitionInner) {
       enterTl.to(transitionInner, {
         opacity: 0,
-        y: -16,
-        duration: 0.32,
+        y: -24,
+        duration: 0.3,
         delay: 0.14,
         ease: "power2.in",
       });
     }
+
     enterTl.to(
       transitionOverlay,
       {
-        yPercent: -100,
-        duration: 0.72,
+        y: "-125vh",
+        duration: 0.82,
         ease: "power4.inOut",
-        onComplete: () => {
-          transitionOverlay.classList.remove("is-active");
-          gsap.set(transitionOverlay, { yPercent: 100 });
-        },
       },
-      "-=0.12",
+      "-=0.14",
     );
+
+    if (transitionCurveBottom) {
+      enterTl.to(
+        transitionCurveBottom,
+        {
+          height: "0vh",
+          duration: 0.78,
+          ease: "power3.inOut",
+        },
+        "<+=0.08",
+      );
+    }
   }
 
-  // Intercepta clics internos para lanzar la cortinilla antes de navegar
+  // Animación de SALIDA (subida desde abajo con domo superior curvo elástico)
   if (
     transitionOverlay &&
     transitionLabel &&
@@ -127,11 +180,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (targetUrl.origin !== window.location.origin) return;
 
-      // Si apunta a un ancla en la misma página, dejar scroll nativo
       const samePath =
         targetUrl.pathname.replace(/\/+$/, "") ===
         window.location.pathname.replace(/\/+$/, "");
       if (samePath && targetUrl.search === window.location.search) {
+        setMobileNavOpen(false);
         return;
       }
 
@@ -142,6 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       e.preventDefault();
       isNavigating = true;
+      setMobileNavOpen(false);
 
       const label = inferLabelFromLink(link);
       transitionLabel.textContent = label;
@@ -149,10 +203,11 @@ document.addEventListener("DOMContentLoaded", () => {
       sessionStorage.setItem("studio_nav_label", label);
 
       transitionOverlay.classList.add("is-active");
-      gsap.set(transitionOverlay, { yPercent: 100 });
-      if (transitionInner) {
-        gsap.set(transitionInner, { opacity: 0, y: 20 });
-      }
+      gsap.set(transitionOverlay, { y: "125vh" });
+      if (transitionCurveTop) gsap.set(transitionCurveTop, { height: "20vh" });
+      if (transitionCurveBottom)
+        gsap.set(transitionCurveBottom, { height: "0vh" });
+      if (transitionInner) gsap.set(transitionInner, { opacity: 0, y: 26 });
 
       const exitTl = gsap.timeline({
         onComplete: () => {
@@ -161,10 +216,22 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       exitTl.to(transitionOverlay, {
-        yPercent: 0,
-        duration: 0.56,
+        y: "0vh",
+        duration: 0.68,
         ease: "power4.inOut",
       });
+
+      if (transitionCurveTop) {
+        exitTl.to(
+          transitionCurveTop,
+          {
+            height: "0vh",
+            duration: 0.64,
+            ease: "power4.inOut",
+          },
+          "<",
+        );
+      }
 
       if (transitionInner) {
         exitTl.to(
@@ -172,27 +239,30 @@ document.addEventListener("DOMContentLoaded", () => {
           {
             opacity: 1,
             y: 0,
-            duration: 0.3,
+            duration: 0.34,
             ease: "power3.out",
           },
-          "-=0.22",
+          "-=0.26",
         );
       }
 
       exitTl.to({}, { duration: 0.16 });
     });
 
-    // Evita que la cortinilla quede congelada al volver con el botón Atrás (bfcache)
+    // Protección contra bfcache (botón Atrás del navegador)
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) {
         isNavigating = false;
         transitionOverlay.classList.remove("is-active");
-        gsap.set(transitionOverlay, { yPercent: 100 });
+        gsap.set(transitionOverlay, { y: "125vh" });
+        if (transitionCurveTop) gsap.set(transitionCurveTop, { height: "0vh" });
+        if (transitionCurveBottom)
+          gsap.set(transitionCurveBottom, { height: "0vh" });
       }
     });
   }
 
-  // 2. Preloader con saludos multi-idioma (solo primera visita directa a front-page)
+  // 3. Preloader con saludos multi-idioma (solo primera visita directa a front-page)
   const words = [
     "Hello",
     "Bonjour",
@@ -241,7 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 3. Detección automática de ubicación (Hero + About + Contact) y reloj local en vivo
+  // 4. Detección automática de ubicación (Hero + About + Contact) y reloj local en vivo
   const locationEl = document.querySelector("#userLocation");
   const inlineLocations = document.querySelectorAll(
     "[data-live-location-inline]",
@@ -304,7 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setInterval(updateLocalClock, 30000);
   }
 
-  // 4. Lenis Smooth Scroll conectado a GSAP ScrollTrigger
+  // 5. Lenis Smooth Scroll conectado a GSAP ScrollTrigger
   if (useGsap && typeof ScrollTrigger !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
   }
@@ -331,7 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 5. Marquesina Gigante Continua
+  // 6. Marquesina Gigante Continua
   const heroSlider = document.querySelector("#heroSlider");
   if (heroSlider && useGsap && !prefersReducedMotion) {
     let xPercent = 0;
@@ -348,7 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(animateMarquee);
   }
 
-  // 6. Acordeón de Especialidades
+  // 7. Acordeón de Especialidades
   const accordionTriggers = document.querySelectorAll(
     ".service-accordion-trigger",
   );
@@ -381,7 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 7. Selector interactivo de servicio en page-contact.php
+  // 8. Selector interactivo de servicio en page-contact.php
   const servicePills = document.querySelectorAll(".contact-service-pill");
   const serviceInput = document.getElementById("contact_service");
   if (servicePills.length && serviceInput) {
@@ -398,7 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 8. HOVER PREVIEW MODAL UNIFICADO (#previewModal / #previewSlider)
+  // 9. HOVER PREVIEW MODAL UNIFICADO (#previewModal / #previewSlider)
   const previewController = initHoverPreviewModal();
 
   function initHoverPreviewModal() {
@@ -552,7 +622,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return { rebuild, hide };
   }
 
-  // 9. Barra de progreso de lectura (solo en single / single-work)
+  // 10. Barra de progreso de lectura
   const progressBar = document.querySelector("#readingProgress");
   if (progressBar) {
     window.addEventListener(
@@ -574,7 +644,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // 10. Filtro de categorías (Blog y Archive Work) con resincronización del Preview Modal
+  // 11. Filtro de categorías (Blog y Archive Work)
   const catButtons = document.querySelectorAll(".cat-pill");
   const postRows = document.querySelectorAll(".blog-post-row");
 

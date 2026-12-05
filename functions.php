@@ -70,7 +70,7 @@ add_action('after_setup_theme', function () {
     add_image_size('work-preview', 760, 500, true);
 });
 
-// Clases deterministas en <body>: aísla el hero gris solo en front-page y fuerza #0a0a0a en todo lo demás
+// Clases deterministas en <body>
 add_filter('body_class', function (array $classes): array {
     if (is_front_page()) {
         $classes[] = 'studio-front-page';
@@ -139,7 +139,7 @@ function studio_get_work_gallery_urls(int $post_id): array
 }
 
 /**
- * Helper: devuelve siempre la mejor imagen disponible de un proyecto para el hover preview modal.
+ * Helper: devuelve la mejor imagen disponible de un proyecto para el hover preview modal.
  */
 function studio_get_work_preview_image(int $post_id): string
 {
@@ -167,7 +167,7 @@ function studio_get_work_preview_image(int $post_id): string
 }
 
 /**
- * Helper: etiqueta corta de ruta actual para la cortinilla de transición GSAP.
+ * Helper: etiqueta de ruta actual para la cortinilla de transición GSAP.
  */
 function studio_get_current_route_label(): string
 {
@@ -219,7 +219,6 @@ function studio_process_contact_form(): array
         ];
     }
 
-    // 1. Verificación de Nonce
     $nonce = isset($_POST['studio_contact_nonce']) ? sanitize_text_field(wp_unslash((string) $_POST['studio_contact_nonce'])) : '';
     if (!wp_verify_nonce($nonce, 'studio_contact_action')) {
         return [
@@ -229,7 +228,6 @@ function studio_process_contact_form(): array
         ];
     }
 
-    // 2. Protección Honeypot anti-spam
     $honeypot = isset($_POST['studio_website']) ? trim((string) wp_unslash($_POST['studio_website'])) : '';
     if ($honeypot !== '') {
         return [
@@ -239,7 +237,6 @@ function studio_process_contact_form(): array
         ];
     }
 
-    // 3. Sanitización estricta
     $values = [
         'name'    => isset($_POST['contact_name']) ? sanitize_text_field(wp_unslash((string) $_POST['contact_name'])) : '',
         'email'   => isset($_POST['contact_email']) ? sanitize_email(wp_unslash((string) $_POST['contact_email'])) : '',
@@ -248,7 +245,6 @@ function studio_process_contact_form(): array
         'message' => isset($_POST['contact_message']) ? sanitize_textarea_field(wp_unslash((string) $_POST['contact_message'])) : '',
     ];
 
-    // 4. Validación
     if ($values['name'] === '' || !is_email($values['email']) || mb_strlen($values['message']) < 10) {
         return [
             'status'  => 'error',
@@ -257,7 +253,6 @@ function studio_process_contact_form(): array
         ];
     }
 
-    // Prevención de Email Header Injection
     $safe_name  = str_replace(["\r", "\n"], '', $values['name']);
     $safe_email = str_replace(["\r", "\n"], '', $values['email']);
 
@@ -293,7 +288,7 @@ function studio_process_contact_form(): array
     if (!$sent) {
         return [
             'status'  => 'error',
-            'message' => 'No se pudo enviar el correo desde el servidor en este momento. Puedes escribirme directamente por email.',
+            'message' => 'No se pudo enviar el correo desde el servidor en este momento. Puedes escribirme directamente por email o teléfono.',
             'values'  => $values,
         ];
     }
@@ -305,7 +300,7 @@ function studio_process_contact_form(): array
     ];
 }
 
-// Meta Box Nativo para Casos de Estudio (incluye '_work_gallery')
+// Meta Box Nativo para Casos de Estudio
 add_action('add_meta_boxes', function () {
     add_meta_box(
         'studio_work_details',
@@ -425,11 +420,10 @@ add_action('save_post_work', function (int $post_id) {
     }
 });
 
-// Enqueue de tipografía refinada, módulos CSS y scripts GSAP/Lenis
+// Enqueue de estilos y scripts (v4.1.0)
 add_action('wp_enqueue_scripts', function () {
-    $version = '4.0.0';
+    $version = '4.1.0';
 
-    // Respaldo Neo-Grotesco con pesos reales 300, 400, 500 y cursivas editoriales para sistemas sin Helvetica Neue instalada
     wp_enqueue_style(
         'studio-helvetica-fallback',
         'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400;1,9..40,500&display=swap',

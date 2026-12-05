@@ -1,9 +1,8 @@
 /* ==========================================================================
-   CUSTOM STUDIO — MODULO DE TIPOGRAFÍA, TRANSICIONES, BOTONES LÍQUIDOS
-   Y PLANTILLAS ABOUT / CONTACT (v4.0.0)
+   CUSTOM STUDIO — TIPOGRAFÍA, CORTINILLA CURVA ELÁSTICA, BOTONES LÍQUIDOS
+   Y PLANTILLAS ABOUT / CONTACT (v4.1.0)
    ========================================================================== */
 
-/* 1. Tipografía Helvetica Neue Refinada (300, 400, 500 + Cursivas Editoriales) */
 @font-face {
   font-family: "Studio Helvetica";
   src: local("Helvetica Neue Light"), local("HelveticaNeue-Light");
@@ -79,11 +78,12 @@ em,
 }
 
 /* ==========================================================================
-   2. OVERLAY DE CORTINILLA GSAP (#pageTransition — Estilo Dennis Snellenberg)
+   2. CORTINILLA DE TRANSICIÓN CON CURVA ELÁSTICA / MEDIA LUNA (GSAP)
    ========================================================================== */
 .page-transition-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
   background-color: #141517;
@@ -91,24 +91,70 @@ em,
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
   pointer-events: none;
-  transform: translateY(100%);
+  visibility: hidden;
+  transform: translateY(125vh);
   will-change: transform;
 }
 
 .page-transition-overlay.is-active {
+  visibility: visible;
   pointer-events: auto;
 }
 
+.page-transition-curve {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 0vh;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: height;
+}
+
+.page-transition-curve--top {
+  top: 0;
+  transform: translateY(-99%);
+}
+
+.page-transition-curve--bottom {
+  bottom: 0;
+  transform: translateY(99%);
+}
+
+/* Geometría exacta: ancho 150% (-25% izq) + alto 785% hace que la elipse
+   cierre exacto en x=0% y x=100% sin escalón vertical */
+.page-transition-dome {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 785%;
+  border-radius: 50%;
+  background-color: #141517;
+}
+
+.page-transition-curve--top .page-transition-dome {
+  top: 0;
+}
+
+.page-transition-curve--bottom .page-transition-dome {
+  bottom: 0;
+}
+
 .page-transition-inner {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 16px;
   color: #ffffff;
-  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   opacity: 0;
+  padding: 0 24px;
+  text-align: center;
   will-change: transform, opacity;
 }
 
@@ -116,7 +162,7 @@ em,
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: var(--accent-blue);
+  background-color: #ffffff;
   flex-shrink: 0;
 }
 
@@ -153,7 +199,6 @@ em,
   letter-spacing: -0.01em;
 }
 
-/* Onda líquida azul ascendente */
 .btn-liquid::before,
 .cat-pill::before,
 .work-all-btn::before {
@@ -194,7 +239,6 @@ em,
   border-radius: 18%;
 }
 
-/* Estado activo fijo en azul #455ce9 */
 .btn-liquid.active,
 .cat-pill.active,
 .btn-liquid--primary {
@@ -233,7 +277,7 @@ em,
 }
 
 .studio-hero-title {
-  font-size: clamp(2.8rem, 6.2vw, 5.6rem);
+  font-size: clamp(2.5rem, 6vw, 5.4rem);
   font-weight: 300;
   line-height: 1.06;
   letter-spacing: -0.04em;
@@ -246,7 +290,7 @@ em,
 }
 
 .section-subtitle {
-  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-size: clamp(1.8rem, 3.4vw, 3rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -260,7 +304,7 @@ em,
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.45);
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 /* ==========================================================================
@@ -286,28 +330,28 @@ em,
 }
 
 .about-col-heading {
-  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.55rem, 2.5vw, 2.25rem);
   font-weight: 400;
   line-height: 1.24;
   letter-spacing: -0.025em;
   color: #ffffff;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 
 .about-body-copy {
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 300;
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.78);
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .about-live-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  margin-top: 38px;
-  padding-top: 28px;
+  margin-top: 36px;
+  padding-top: 26px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -317,9 +361,8 @@ em,
   color: #ffffff;
 }
 
-/* Tres Pilares */
 .about-pillars-section {
-  margin-bottom: 128px;
+  margin-bottom: 120px;
 }
 
 .about-pillars-grid {
@@ -339,12 +382,12 @@ em,
   font-weight: 500;
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.4);
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   font-variant-numeric: tabular-nums;
 }
 
 .pillar-title {
-  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
   font-weight: 400;
   letter-spacing: -0.025em;
   line-height: 1.2;
@@ -359,9 +402,8 @@ em,
   color: rgba(255, 255, 255, 0.68);
 }
 
-/* Stack Tecnológico */
 .about-stack-section {
-  margin-bottom: 128px;
+  margin-bottom: 120px;
 }
 
 .stack-table {
@@ -373,7 +415,7 @@ em,
   grid-template-columns: minmax(220px, 0.9fr) minmax(0, 2fr);
   align-items: baseline;
   gap: 24px;
-  padding: 30px 10px;
+  padding: 28px 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   transition: background-color 0.25s ease;
 }
@@ -395,7 +437,7 @@ em,
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 300;
   color: rgba(255, 255, 255, 0.9);
 }
@@ -404,19 +446,18 @@ em,
   color: rgba(255, 255, 255, 0.25);
 }
 
-/* Banda CTA final */
 .about-cta-band {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 32px;
-  padding-top: 64px;
+  padding-top: 60px;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .about-cta-title {
-  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
   font-weight: 300;
   letter-spacing: -0.035em;
   line-height: 1.08;
@@ -429,10 +470,45 @@ em,
 }
 
 /* ==========================================================================
-   6. PLANTILLA PAGE-CONTACT.PHP
+   6. PLANTILLA PAGE-CONTACT.PHP (Retrato Circular 140px + Teléfono Directo)
    ========================================================================== */
-.contact-hero {
-  margin-bottom: 72px;
+.contact-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+  gap: clamp(48px, 7vw, 110px);
+  align-items: end;
+  margin-bottom: 64px;
+}
+
+.contact-portrait-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.contact-avatar-frame {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #8c8f94;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.contact-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+}
+
+.contact-sidebar-arrow {
+  font-size: 1.65rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .contact-layout-grid {
@@ -515,7 +591,7 @@ em,
   border: none;
   color: #ffffff;
   font-family: inherit;
-  font-size: 1.25rem;
+  font-size: 1.22rem;
   font-weight: 300;
   line-height: 1.5;
   padding: 6px 0;
@@ -524,10 +600,6 @@ em,
 
 .contact-input::placeholder {
   color: rgba(255, 255, 255, 0.28);
-}
-
-.contact-input:focus {
-  color: #ffffff;
 }
 
 .contact-textarea {
@@ -561,8 +633,7 @@ em,
 .contact-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 44px;
-  padding-top: 8px;
+  gap: 40px;
 }
 
 .contact-sidebar-block {
@@ -570,9 +641,20 @@ em,
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
+.contact-sidebar-block--first {
+  padding-top: 0;
+  border-top: none;
+}
+
+.contact-direct-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .contact-direct-link {
   display: inline-block;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 400;
   color: #ffffff;
   text-decoration: none;
@@ -580,12 +662,16 @@ em,
   word-break: break-word;
 }
 
+.contact-phone-link {
+  font-variant-numeric: tabular-nums;
+}
+
 .contact-direct-link:hover {
   color: #8ea2ff;
 }
 
 .contact-live-location {
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   font-weight: 400;
   color: #ffffff;
   margin-bottom: 6px;
@@ -639,24 +725,53 @@ em,
 }
 
 /* ==========================================================================
-   7. RESPONSIVE
+   7. RESPONSIVE TABLET Y MÓVIL
    ========================================================================== */
 @media (max-width: 960px) {
   .about-narrative-grid,
   .about-pillars-grid,
+  .contact-top-grid,
   .contact-layout-grid {
     grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .contact-portrait-col {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .contact-avatar-frame {
+    width: 112px;
+    height: 112px;
+  }
+
+  .contact-sidebar-block--first {
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .stack-row {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
   }
 }
 
 @media (max-width: 768px) {
   .studio-page-container {
-    padding: 140px 5vw 96px;
+    padding: 112px 20px 88px;
+  }
+
+  .studio-page-hero,
+  .contact-top-grid {
+    margin-bottom: 48px;
+  }
+
+  .about-narrative-grid,
+  .about-pillars-section,
+  .about-stack-section {
+    margin-bottom: 72px;
   }
 
   .about-live-meta {
@@ -666,6 +781,21 @@ em,
   .contact-field-row {
     grid-template-columns: 1fr;
     gap: 10px;
+    padding: 26px 0;
+  }
+
+  .contact-input {
+    font-size: 1.08rem;
+  }
+
+  .contact-submit-orb {
+    width: 100%;
+    padding: 18px 28px;
+  }
+
+  .btn-liquid {
+    padding: 14px 24px;
+    font-size: 0.92rem;
   }
 }
 

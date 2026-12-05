@@ -16,10 +16,6 @@
   padding: 0;
 }
 
-/* =========================================
-   SUPERFICIES GLOBALES: #0a0a0a POR DEFECTO
-   El gris (--hero-bg) queda aislado SOLO en .hero-section de front-page
-   ========================================= */
 html,
 body {
   background-color: var(--pure-black);
@@ -41,6 +37,10 @@ body.single,
 body.page:not(.home) {
   background-color: #0a0a0a !important;
   color: #ffffff;
+}
+
+body.mobile-nav-open {
+  overflow: hidden;
 }
 
 /* =========================================
@@ -65,7 +65,7 @@ body.page:not(.home) {
   align-items: center;
   gap: 16px;
   color: #ffffff;
-  font-size: clamp(2.4rem, 4.5vw, 4rem);
+  font-size: clamp(2.2rem, 4.5vw, 4rem);
   font-weight: 300;
   letter-spacing: -0.02em;
 }
@@ -79,15 +79,15 @@ body.page:not(.home) {
 }
 
 /* =========================================
-   HEADER GLOBAL
+   HEADER GLOBAL + MENÚ MÓVIL LIMPIO
    ========================================= */
 .site-header {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  padding: 42px 4.5vw;
-  z-index: 100;
+  padding: 38px 4.5vw;
+  z-index: 120;
 }
 
 .site-header--dark {
@@ -109,7 +109,7 @@ body.page:not(.home) {
   gap: 8px;
   text-decoration: none;
   color: var(--text-white);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 500;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -127,15 +127,14 @@ body.page:not(.home) {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 40px;
-  flex-wrap: wrap;
+  gap: 38px;
 }
 
 .nav-item {
   position: relative;
   text-decoration: none;
   color: var(--text-white);
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 400;
   letter-spacing: -0.01em;
   opacity: 0.92;
@@ -163,6 +162,135 @@ body.page:not(.home) {
   transform: translateX(-50%);
 }
 
+/* Botón • Menu (solo móvil) */
+.mobile-menu-trigger {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+  padding: 6px 2px;
+  white-space: nowrap;
+}
+
+.mobile-menu-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+/* Drawer Fullscreen Móvil */
+.mobile-nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background-color: #141517;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px 36px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-16px);
+  transition:
+    opacity 0.35s var(--ease-snellenberg),
+    transform 0.35s var(--ease-snellenberg),
+    visibility 0.35s;
+}
+
+.mobile-nav-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.mobile-nav-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.mobile-nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mobile-nav-kicker {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.mobile-nav-close {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 100px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: auto 0;
+}
+
+.mobile-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(2.4rem, 11vw, 3.4rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+}
+
+.mobile-nav-link.active {
+  color: #ffffff;
+}
+
+.mobile-nav-link.active::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--accent-blue);
+}
+
+.mobile-nav-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mobile-nav-footer a {
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
 /* =========================================
    HERO SECTION (ÚNICO LUGAR CON FONDO GRIS)
    ========================================= */
@@ -170,7 +298,8 @@ body.home .hero-section,
 body.studio-front-page .hero-section {
   position: relative;
   height: 100vh;
-  min-height: 720px;
+  height: 100svh;
+  min-height: 700px;
   background-color: var(--hero-bg);
   display: flex;
   flex-direction: column;
@@ -349,7 +478,7 @@ body.studio-front-page .hero-section {
 }
 
 .label {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.5);
@@ -358,7 +487,7 @@ body.studio-front-page .hero-section {
 }
 
 .section-title {
-  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
   font-weight: 300;
   letter-spacing: -0.04em;
   line-height: 1.1;
@@ -415,7 +544,7 @@ body.studio-front-page .hero-section {
 }
 
 .service-name {
-  font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+  font-size: clamp(1.6rem, 3.8vw, 3.4rem);
   font-weight: 400;
   letter-spacing: -0.035em;
 }
@@ -478,7 +607,7 @@ body.studio-front-page .hero-section {
 }
 
 .work-project-title {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 400;
   display: block;
 }
@@ -492,6 +621,7 @@ body.studio-front-page .hero-section {
   display: flex;
   align-items: center;
   gap: 20px;
+  flex-shrink: 0;
 }
 
 .work-project-year {
@@ -516,7 +646,6 @@ body.studio-front-page .hero-section {
 
 /* =========================================
    HOVER PREVIEW MODAL (#previewModal / #previewSlider)
-   Sin gradientes falsos, sin CSS transition que compita con GSAP
    ========================================= */
 .modal-preview-wrapper {
   position: fixed;
@@ -614,7 +743,7 @@ body.studio-front-page .hero-section {
 }
 
 .work-main-title {
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-size: clamp(2.2rem, 5vw, 4.25rem);
   line-height: 1.08;
   font-weight: 400;
   color: #ffffff;
@@ -676,13 +805,12 @@ body.studio-front-page .hero-section {
 }
 
 .work-challenge-text {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   line-height: 1.65;
   color: rgba(255, 255, 255, 0.92);
   margin: 0;
 }
 
-/* GALERÍA SECUNDARIA: Grid de 2 columnas desde '_work_gallery' */
 .work-secondary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -752,35 +880,246 @@ body.studio-front-page .hero-section {
   background-color: #334bd3;
 }
 
-@media (max-width: 768px) {
-  .main-nav {
-    gap: 20px;
+/* =========================================
+   RESPONSIVE TABLET (769px – 1024px)
+   ========================================= */
+@media (max-width: 1024px) {
+  .site-header {
+    padding: 28px 4vw;
   }
+
+  .main-nav {
+    gap: 24px;
+  }
+
+  .hero-location-pill {
+    padding: 0.85rem 1rem 0.85rem 1.8rem;
+    gap: 1.25rem;
+  }
+
+  .loc-text {
+    font-size: 0.9rem;
+  }
+
+  .globe-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .globe-svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .hero-role {
+    font-size: clamp(1.45rem, 2.8vw, 2rem);
+  }
+
+  .hero-portrait-wrapper {
+    width: clamp(400px, 54vw, 680px);
+    height: 88svh;
+  }
+}
+
+/* =========================================
+   RESPONSIVE MÓVIL (<= 768px) — CERO SUPERPOSICIONES
+   ========================================= */
+@media (max-width: 768px) {
+  /* Header en 1 sola fila compacta */
+  .site-header {
+    padding: 22px 20px;
+  }
+
+  .logo {
+    font-size: 1rem;
+  }
+
+  .main-nav {
+    display: none;
+  }
+
+  .mobile-menu-trigger {
+    display: inline-flex;
+  }
+
+  /* Hero Móvil: separación limpia entre píldora superior, retrato, marquesina y rol inferior */
+  body.home .hero-section,
+  body.studio-front-page .hero-section {
+    min-height: 640px;
+    height: 100svh;
+  }
+
+  body.home .hero-section::after,
+  body.studio-front-page .hero-section::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 36%;
+    background: linear-gradient(
+      to top,
+      rgba(10, 10, 10, 0.55) 0%,
+      rgba(10, 10, 10, 0.15) 55%,
+      transparent 100%
+    );
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .hero-container {
+    padding: 0 20px;
+  }
+
+  /* Píldora compacta arriba a la izquierda (libre del rostro) */
+  .hero-location-pill {
+    top: 84px;
+    left: 0;
+    transform: none;
+    padding: 8px 10px 8px 18px;
+    gap: 12px;
+  }
+
+  .loc-text {
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  .globe-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .globe-svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Retrato centrado y proporcionado */
+  .hero-portrait-wrapper {
+    width: min(108vw, 520px);
+    height: 78svh;
+    bottom: 0;
+  }
+
+  /* Marquesina por encima del bloque de rol */
+  .hero-slider-wrap {
+    bottom: 98px;
+    padding-bottom: 12px;
+    z-index: 12;
+  }
+
+  .slider-text {
+    font-size: clamp(4.2rem, 18vw, 6.2rem);
+    line-height: 1.05;
+    padding-right: 28px;
+  }
+
+  /* Rol anclado limpio al pie izquierdo (sin colisionar con la píldora) */
+  .hero-role-wrap {
+    top: auto;
+    right: 20px;
+    left: 20px;
+    bottom: 24px;
+    transform: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+    z-index: 25;
+  }
+
+  .hero-arrow {
+    font-size: 1.45rem;
+    margin-bottom: 2px;
+  }
+
+  .hero-role {
+    font-size: 1.32rem;
+    line-height: 1.22;
+  }
+
+  /* Servicios y proyectos */
+  .work-section {
+    padding: 84px 20px;
+  }
+
+  .work-header {
+    margin-bottom: 44px;
+  }
+
+  .service-link {
+    padding: 28px 4px;
+  }
+
+  .service-item:hover .service-link {
+    transform: none;
+  }
+
   .service-content-wrap {
     flex-direction: column;
-    margin-right: 16px;
+    gap: 8px;
+    margin-right: 14px;
   }
+
+  .service-title-wrap {
+    gap: 14px;
+    align-items: baseline;
+  }
+
+  .service-category {
+    font-size: 0.88rem;
+    padding-left: 30px;
+  }
+
   .service-accordion-inner {
-    padding: 0 8px 32px;
+    padding: 0 4px 28px;
   }
+
+  .work-project-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+    gap: 10px;
+  }
+
+  .work-project-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Archive & Single Work */
   .work-archive-table-head {
     display: none;
   }
+
   .work-archive-row-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 6px;
   }
+
   .text-right {
     text-align: left;
   }
+
+  .single-work-container {
+    padding: 112px 20px 128px;
+  }
+
   .work-meta-columns,
   .work-secondary-grid {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
+
+  .work-challenge-box {
+    margin: 36px 0;
+    padding: 24px 20px;
+  }
+
   .live-site-orb-fixed {
-    width: 100px;
-    height: 100px;
-    bottom: 20px;
-    right: 20px;
+    width: 84px;
+    height: 84px;
+    bottom: 18px;
+    right: 18px;
+    font-size: 0.8rem;
   }
 }

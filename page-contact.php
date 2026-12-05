@@ -3,7 +3,7 @@
 /**
  * Template Name: Contact Page
  *
- * Plantilla minimalista para /contact/ con envío nativo PHP wp_mail() — custom-studio
+ * Plantilla minimalista para /contact/ alineada a la referencia de Dennis Snellenberg — custom-studio
  */
 
 if (!defined('ABSPATH')) {
@@ -16,6 +16,9 @@ $form_message   = $contact_result['message'];
 $form_values    = $contact_result['values'];
 
 $direct_email = 'davidlayana@gmail.com';
+$direct_phone = '+593 96 311 3566';
+$direct_tel   = '+593963113566';
+$portrait_url = get_template_directory_uri() . '/assets/images/profile.png';
 
 $service_options = [
     'Desarrollo Web a Medida',
@@ -24,7 +27,6 @@ $service_options = [
     'Consultoría / Otro',
 ];
 
-// Actualiza aquí tus URLs exactas si algún usuario cambia
 $social_links = [
     ['label' => 'GitHub',    'url' => 'https://github.com/DavidLayana-1980'],
     ['label' => 'LinkedIn',  'url' => 'https://www.linkedin.com/in/davidlayana/'],
@@ -39,12 +41,25 @@ get_header();
 
 <main class="studio-page-main contact-page-main">
     <div class="studio-page-container">
-        <!-- Encabezado Editorial -->
-        <header class="studio-page-hero contact-hero">
-            <span class="label">( Hablemos )</span>
-            <h1 class="studio-hero-title">
-                Iniciemos un proyecto con <em class="editorial-italic">criterio</em>.
-            </h1>
+        <!-- Fila Superior Alineada al Referente: Titular a la izquierda + Retrato Circular a la derecha -->
+        <header class="contact-top-grid">
+            <div class="contact-hero-col">
+                <span class="label">( Hablemos )</span>
+                <h1 class="studio-hero-title">
+                    Iniciemos un proyecto con <em class="editorial-italic">criterio</em>.
+                </h1>
+            </div>
+
+            <div class="contact-portrait-col">
+                <div class="contact-avatar-frame">
+                    <img
+                        src="<?php echo esc_url($portrait_url); ?>"
+                        alt="David Layana"
+                        class="contact-avatar-img"
+                        loading="eager">
+                </div>
+                <div class="contact-sidebar-arrow" aria-hidden="true">↘</div>
+            </div>
         </header>
 
         <div class="contact-layout-grid">
@@ -64,7 +79,6 @@ get_header();
                 <form method="post" action="<?php echo esc_url(get_permalink()); ?>" class="studio-contact-form" novalidate>
                     <?php wp_nonce_field('studio_contact_action', 'studio_contact_nonce'); ?>
 
-                    <!-- Campo Honeypot anti-bots (oculto visualmente) -->
                     <div class="hp-field" aria-hidden="true">
                         <label for="studio_website">Website</label>
                         <input type="text" id="studio_website" name="studio_website" tabindex="-1" autocomplete="off">
@@ -161,13 +175,18 @@ get_header();
                 </form>
             </section>
 
-            <!-- Columna Lateral: Correo Directo, Ubicación Dinámica y Redes Sociales -->
+            <!-- Columna Lateral: Datos de Contacto Directo (Correo + Teléfono), Ubicación en Vivo y Redes -->
             <aside class="contact-sidebar" aria-label="Datos de contacto y redes sociales">
-                <div class="contact-sidebar-block">
-                    <span class="meta-kicker">Correo directo</span>
-                    <a href="mailto:<?php echo esc_attr($direct_email); ?>" class="contact-direct-link">
-                        <?php echo esc_html($direct_email); ?>
-                    </a>
+                <div class="contact-sidebar-block contact-sidebar-block--first">
+                    <span class="meta-kicker">Datos de contacto</span>
+                    <div class="contact-direct-stack">
+                        <a href="mailto:<?php echo esc_attr($direct_email); ?>" class="contact-direct-link">
+                            <?php echo esc_html($direct_email); ?>
+                        </a>
+                        <a href="tel:<?php echo esc_attr($direct_tel); ?>" class="contact-direct-link contact-phone-link">
+                            <?php echo esc_html($direct_phone); ?>
+                        </a>
+                    </div>
                 </div>
 
                 <div class="contact-sidebar-block">
