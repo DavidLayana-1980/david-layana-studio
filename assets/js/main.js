@@ -1,5 +1,198 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Preloader con saludos multi-idioma (solo en front-page)
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  const useGsap = typeof gsap !== "undefined";
+
+  // 1. Transiciones de Página Fluidas con Cortinilla GSAP (estilo Dennis Snellenberg)
+  const cameFromInternalNav =
+    sessionStorage.getItem("studio_nav_transition") === "1";
+  const pendingNavLabel = sessionStorage.getItem("studio_nav_label") || "";
+  sessionStorage.removeItem("studio_nav_transition");
+  sessionStorage.removeItem("studio_nav_label");
+
+  const transitionOverlay = document.getElementById("pageTransition");
+  const transitionLabel = document.getElementById("pageTransitionLabel");
+  const transitionInner = transitionOverlay
+    ? transitionOverlay.querySelector(".page-transition-inner")
+    : null;
+
+  const inferLabelFromLink = (link) => {
+    const explicit = (link.getAttribute("data-transition-label") || "").trim();
+    if (explicit) return explicit;
+
+    try {
+      const path = new URL(link.href, window.location.origin).pathname
+        .replace(/\/+$/, "")
+        .toLowerCase();
+      if (path === "" || path === "/") return "Home";
+      if (path.startsWith("/work")) return "Work";
+      if (path.startsWith("/blog")) return "Blog";
+      if (path.startsWith("/about")) return "About";
+      if (path.startsWith("/contact")) return "Contact";
+    } catch {
+      // fallback al texto del enlace
+    }
+
+    const text = (link.textContent || "").replace(/[↗←]/g, "").trim();
+    return text.length > 26 ? `${text.slice(0, 26)}…` : text || "Studio";
+  };
+
+  // Animación de ENTRADA cuando venimos de otra ruta interna
+  if (
+    transitionOverlay &&
+    transitionLabel &&
+    useGsap &&
+    !prefersReducedMotion &&
+    cameFromInternalNav
+  ) {
+    const entryLabel =
+      pendingNavLabel || document.body.dataset.pageLabel || "Home";
+    transitionLabel.textContent = entryLabel;
+
+    gsap.set(transitionOverlay, { yPercent: 0 });
+    if (transitionInner) {
+      gsap.set(transitionInner, { opacity: 1, y: 0 });
+    }
+
+    const enterTl = gsap.timeline();
+    if (transitionInner) {
+      enterTl.to(transitionInner, {
+        opacity: 0,
+        y: -16,
+        duration: 0.32,
+        delay: 0.14,
+        ease: "power2.in",
+      });
+    }
+    enterTl.to(
+      transitionOverlay,
+      {
+        yPercent: -100,
+        duration: 0.72,
+        ease: "power4.inOut",
+        onComplete: () => {
+          transitionOverlay.classList.remove("is-active");
+          gsap.set(transitionOverlay, { yPercent: 100 });
+        },
+      },
+      "-=0.12",
+    );
+  }
+
+  // Intercepta clics internos para lanzar la cortinilla antes de navegar
+  if (
+    transitionOverlay &&
+    transitionLabel &&
+    useGsap &&
+    !prefersReducedMotion
+  ) {
+    let isNavigating = false;
+
+    document.addEventListener("click", (e) => {
+      if (
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey ||
+        e.button !== 0
+      ) {
+        return;
+      }
+
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+
+      const rawHref = (link.getAttribute("href") || "").trim();
+      if (
+        !rawHref ||
+        rawHref.startsWith("#") ||
+        rawHref.startsWith("mailto:") ||
+        rawHref.startsWith("tel:") ||
+        rawHref.startsWith("javascript:") ||
+        link.target === "_blank" ||
+        link.hasAttribute("download") ||
+        link.hasAttribute("data-no-transition")
+      ) {
+        return;
+      }
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(link.href, window.location.origin);
+      } catch {
+        return;
+      }
+
+      if (targetUrl.origin !== window.location.origin) return;
+
+      // Si apunta a un ancla en la misma página, dejar scroll nativo
+      const samePath =
+        targetUrl.pathname.replace(/\/+$/, "") ===
+        window.location.pathname.replace(/\/+$/, "");
+      if (samePath && targetUrl.search === window.location.search) {
+        return;
+      }
+
+      if (isNavigating) {
+        e.preventDefault();
+        return;
+      }
+
+      e.preventDefault();
+      isNavigating = true;
+
+      const label = inferLabelFromLink(link);
+      transitionLabel.textContent = label;
+      sessionStorage.setItem("studio_nav_transition", "1");
+      sessionStorage.setItem("studio_nav_label", label);
+
+      transitionOverlay.classList.add("is-active");
+      gsap.set(transitionOverlay, { yPercent: 100 });
+      if (transitionInner) {
+        gsap.set(transitionInner, { opacity: 0, y: 20 });
+      }
+
+      const exitTl = gsap.timeline({
+        onComplete: () => {
+          window.location.href = targetUrl.href;
+        },
+      });
+
+      exitTl.to(transitionOverlay, {
+        yPercent: 0,
+        duration: 0.56,
+        ease: "power4.inOut",
+      });
+
+      if (transitionInner) {
+        exitTl.to(
+          transitionInner,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.3,
+            ease: "power3.out",
+          },
+          "-=0.22",
+        );
+      }
+
+      exitTl.to({}, { duration: 0.16 });
+    });
+
+    // Evita que la cortinilla quede congelada al volver con el botón Atrás (bfcache)
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        isNavigating = false;
+        transitionOverlay.classList.remove("is-active");
+        gsap.set(transitionOverlay, { yPercent: 100 });
+      }
+    });
+  }
+
+  // 2. Preloader con saludos multi-idioma (solo primera visita directa a front-page)
   const words = [
     "Hello",
     "Bonjour",
@@ -22,55 +215,108 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentIndex = 0;
 
   if (textEl && overlay) {
-    const wordInterval = setInterval(() => {
-      currentIndex++;
-      if (currentIndex < words.length) {
-        textEl.textContent = words[currentIndex];
-      } else {
-        clearInterval(wordInterval);
-        if (typeof gsap !== "undefined") {
-          gsap.to(overlay, {
-            yPercent: -100,
-            duration: 0.8,
-            ease: "power3.inOut",
-            onComplete: () => {
-              overlay.style.display = "none";
-            },
-          });
+    if (cameFromInternalNav || prefersReducedMotion) {
+      overlay.style.display = "none";
+    } else {
+      const wordInterval = setInterval(() => {
+        currentIndex++;
+        if (currentIndex < words.length) {
+          textEl.textContent = words[currentIndex];
         } else {
-          overlay.style.display = "none";
+          clearInterval(wordInterval);
+          if (useGsap) {
+            gsap.to(overlay, {
+              yPercent: -100,
+              duration: 0.8,
+              ease: "power3.inOut",
+              onComplete: () => {
+                overlay.style.display = "none";
+              },
+            });
+          } else {
+            overlay.style.display = "none";
+          }
         }
-      }
-    }, 150);
+      }, 150);
+    }
   }
 
-  // 2. Detección automática de ubicación
+  // 3. Detección automática de ubicación (Hero + About + Contact) y reloj local en vivo
   const locationEl = document.querySelector("#userLocation");
-  if (locationEl) {
-    fetch("https://ipapi.co/json/")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.country_name) {
-          const city = data.city || "Guayaquil";
-          locationEl.innerHTML = `Located<br>in ${city},<br>${data.country_name}`;
+  const inlineLocations = document.querySelectorAll(
+    "[data-live-location-inline]",
+  );
+
+  if (locationEl || inlineLocations.length) {
+    const applyLocation = (city, country) => {
+      if (locationEl) {
+        locationEl.innerHTML = `Located<br>in ${city},<br>${country}`;
+      }
+      inlineLocations.forEach((el) => {
+        el.textContent = `${city}, ${country}`;
+      });
+    };
+
+    const cachedLoc = sessionStorage.getItem("studio_geo_cache");
+    if (cachedLoc) {
+      try {
+        const parsed = JSON.parse(cachedLoc);
+        if (parsed.city && parsed.country) {
+          applyLocation(parsed.city, parsed.country);
         }
-      })
-      .catch(() => {});
+      } catch {
+        // continuar con fetch
+      }
+    } else {
+      fetch("https://ipapi.co/json/")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && data.country_name) {
+            const city = data.city || "Guayaquil";
+            const country = data.country_name;
+            sessionStorage.setItem(
+              "studio_geo_cache",
+              JSON.stringify({ city, country }),
+            );
+            applyLocation(city, country);
+          }
+        })
+        .catch(() => {});
+    }
   }
 
-  // 3. Lenis Smooth Scroll conectado a GSAP ScrollTrigger
-  if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+  const localTimeEl = document.getElementById("contactLocalTime");
+  if (localTimeEl) {
+    const updateLocalClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat("es-EC", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: "America/Guayaquil",
+        }).format(new Date());
+        localTimeEl.textContent = `Hora local: ${formatted} (GMT-5)`;
+      } catch {
+        localTimeEl.textContent = "";
+      }
+    };
+    updateLocalClock();
+    setInterval(updateLocalClock, 30000);
+  }
+
+  // 4. Lenis Smooth Scroll conectado a GSAP ScrollTrigger
+  if (useGsap && typeof ScrollTrigger !== "undefined") {
     gsap.registerPlugin(ScrollTrigger);
   }
 
-  if (typeof Lenis !== "undefined") {
+  if (typeof Lenis !== "undefined" && !prefersReducedMotion) {
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
 
-    if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+    if (useGsap && typeof ScrollTrigger !== "undefined") {
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add((time) => {
         lenis.raf(time * 1000);
@@ -85,9 +331,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 4. Marquesina Gigante Continua
+  // 5. Marquesina Gigante Continua
   const heroSlider = document.querySelector("#heroSlider");
-  if (heroSlider && typeof gsap !== "undefined") {
+  if (heroSlider && useGsap && !prefersReducedMotion) {
     let xPercent = 0;
     const direction = -1;
     const speed = 0.025;
@@ -102,7 +348,7 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(animateMarquee);
   }
 
-  // 5. Acordeón de Especialidades (centralizado aquí, sin script inline duplicado)
+  // 6. Acordeón de Especialidades
   const accordionTriggers = document.querySelectorAll(
     ".service-accordion-trigger",
   );
@@ -135,8 +381,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 6. HOVER PREVIEW MODAL UNIFICADO (#previewModal / #previewSlider)
-  // Funciona sincronizado 1:1 tanto en front-page (services-showcase.php) como en archive-work.php
+  // 7. Selector interactivo de servicio en page-contact.php
+  const servicePills = document.querySelectorAll(".contact-service-pill");
+  const serviceInput = document.getElementById("contact_service");
+  if (servicePills.length && serviceInput) {
+    servicePills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        servicePills.forEach((p) => {
+          p.classList.remove("active");
+          p.setAttribute("aria-pressed", "false");
+        });
+        pill.classList.add("active");
+        pill.setAttribute("aria-pressed", "true");
+        serviceInput.value = pill.getAttribute("data-service-value") || "";
+      });
+    });
+  }
+
+  // 8. HOVER PREVIEW MODAL UNIFICADO (#previewModal / #previewSlider)
   const previewController = initHoverPreviewModal();
 
   function initHoverPreviewModal() {
@@ -150,11 +412,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return { rebuild: () => {}, hide: () => {} };
     }
 
-    const useGsap = typeof gsap !== "undefined";
     const imageToSlideIdx = new Map();
     let isVisible = false;
 
-    // Construye/sincroniza los slides reales en #previewSlider desde los data-preview-image del DOM
     function rebuild() {
       const triggers = Array.from(
         document.querySelectorAll(".js-preview-trigger"),
@@ -292,7 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return { rebuild, hide };
   }
 
-  // 7. Barra de progreso de lectura (solo en single / single-work)
+  // 9. Barra de progreso de lectura (solo en single / single-work)
   const progressBar = document.querySelector("#readingProgress");
   if (progressBar) {
     window.addEventListener(
@@ -314,7 +574,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // 8. Filtro de categorías (Blog y Archive Work) con resincronización del Preview Modal
+  // 10. Filtro de categorías (Blog y Archive Work) con resincronización del Preview Modal
   const catButtons = document.querySelectorAll(".cat-pill");
   const postRows = document.querySelectorAll(".blog-post-row");
 

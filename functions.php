@@ -86,6 +86,14 @@ add_filter('body_class', function (array $classes): array {
         $classes[] = 'single-article-body';
     }
 
+    if (is_page('about') || is_page_template('page-about.php')) {
+        $classes[] = 'studio-about-page';
+    }
+
+    if (is_page('contact') || is_page_template('page-contact.php')) {
+        $classes[] = 'studio-contact-page';
+    }
+
     return $classes;
 });
 
@@ -156,6 +164,145 @@ function studio_get_work_preview_image(int $post_id): string
     }
 
     return '';
+}
+
+/**
+ * Helper: etiqueta corta de ruta actual para la cortinilla de transición GSAP.
+ */
+function studio_get_current_route_label(): string
+{
+    if (is_front_page()) {
+        return 'Home';
+    }
+    if (is_post_type_archive('work') || is_tax('specialty')) {
+        return 'Work';
+    }
+    if (is_singular('work')) {
+        return wp_strip_all_tags(get_the_title()) ?: 'Work';
+    }
+    if (is_home() || is_category() || is_tag()) {
+        return 'Blog';
+    }
+    if (is_singular('post')) {
+        return 'Artículo';
+    }
+    if (is_page('about') || is_page_template('page-about.php')) {
+        return 'About';
+    }
+    if (is_page('contact') || is_page_template('page-contact.php')) {
+        return 'Contact';
+    }
+
+    return wp_strip_all_tags(get_the_title()) ?: 'David Layana';
+}
+
+/**
+ * Helper: procesa el formulario nativo de page-contact.php con wp_mail() (sin plugins).
+ *
+ * @return array{status: string, message: string, values: array<string, string>}
+ */
+function studio_process_contact_form(): array
+{
+    $default_values = [
+        'name'    => '',
+        'email'   => '',
+        'company' => '',
+        'service' => 'Desarrollo Web a Medida',
+        'message' => '',
+    ];
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['studio_contact_submit'])) {
+        return [
+            'status'  => 'idle',
+            'message' => '',
+            'values'  => $default_values,
+        ];
+    }
+
+    // 1. Verificación de Nonce
+    $nonce = isset($_POST['studio_contact_nonce']) ? sanitize_text_field(wp_unslash((string) $_POST['studio_contact_nonce'])) : '';
+    if (!wp_verify_nonce($nonce, 'studio_contact_action')) {
+        return [
+            'status'  => 'error',
+            'message' => 'Tu sesión de seguridad expiró. Recarga la página e inténtalo nuevamente.',
+            'values'  => $default_values,
+        ];
+    }
+
+    // 2. Protección Honeypot anti-spam
+    $honeypot = isset($_POST['studio_website']) ? trim((string) wp_unslash($_POST['studio_website'])) : '';
+    if ($honeypot !== '') {
+        return [
+            'status'  => 'success',
+            'message' => 'Gracias por escribir. Revisaré tu mensaje y te responderé muy pronto.',
+            'values'  => $default_values,
+        ];
+    }
+
+    // 3. Sanitización estricta
+    $values = [
+        'name'    => isset($_POST['contact_name']) ? sanitize_text_field(wp_unslash((string) $_POST['contact_name'])) : '',
+        'email'   => isset($_POST['contact_email']) ? sanitize_email(wp_unslash((string) $_POST['contact_email'])) : '',
+        'company' => isset($_POST['contact_company']) ? sanitize_text_field(wp_unslash((string) $_POST['contact_company'])) : '',
+        'service' => isset($_POST['contact_service']) ? sanitize_text_field(wp_unslash((string) $_POST['contact_service'])) : 'Desarrollo Web a Medida',
+        'message' => isset($_POST['contact_message']) ? sanitize_textarea_field(wp_unslash((string) $_POST['contact_message'])) : '',
+    ];
+
+    // 4. Validación
+    if ($values['name'] === '' || !is_email($values['email']) || mb_strlen($values['message']) < 10) {
+        return [
+            'status'  => 'error',
+            'message' => 'Por favor completa tu nombre, un correo válido y un breve resumen de tu proyecto (mínimo 10 caracteres).',
+            'values'  => $values,
+        ];
+    }
+
+    // Prevención de Email Header Injection
+    $safe_name  = str_replace(["\r", "\n"], '', $values['name']);
+    $safe_email = str_replace(["\r", "\n"], '', $values['email']);
+
+    $recipient = sanitize_email((string) get_option('admin_email'));
+    if (!is_email($recipient)) {
+        $recipient = 'davidlayana@gmail.com';
+    }
+
+    $subject = sprintf('[David Layana Studio] Nuevo proyecto: %s (%s)', $safe_name, $values['service']);
+
+    $body_lines = [
+        'Has recibido una nueva consulta desde el formulario de Contact:',
+        '',
+        'Nombre: ' . $values['name'],
+        'Correo: ' . $values['email'],
+        'Organización / Proyecto: ' . ($values['company'] !== '' ? $values['company'] : 'No especificada'),
+        'Especialidad de interés: ' . $values['service'],
+        '',
+        'Mensaje:',
+        $values['message'],
+        '',
+        '---',
+        'Enviado desde: ' . home_url('/contact/'),
+    ];
+
+    $headers = [
+        'Content-Type: text/plain; charset=UTF-8',
+        sprintf('Reply-To: %s <%s>', $safe_name, $safe_email),
+    ];
+
+    $sent = wp_mail($recipient, $subject, implode("\n", $body_lines), $headers);
+
+    if (!$sent) {
+        return [
+            'status'  => 'error',
+            'message' => 'No se pudo enviar el correo desde el servidor en este momento. Puedes escribirme directamente por email.',
+            'values'  => $values,
+        ];
+    }
+
+    return [
+        'status'  => 'success',
+        'message' => 'Mensaje recibido. Gracias por escribir, ' . $values['name'] . ' — te responderé en menos de 24 horas laborables.',
+        'values'  => $default_values,
+    ];
 }
 
 // Meta Box Nativo para Casos de Estudio (incluye '_work_gallery')
@@ -250,7 +397,7 @@ function studio_render_work_metabox(\WP_Post $post): void
 }
 
 add_action('save_post_work', function (int $post_id) {
-    if (!isset($_POST['studio_work_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['studio_work_nonce'])), 'studio_save_work_meta')) {
+    if (!isset($_POST['studio_work_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['studio_work_nonce'])), 'studio_save_work_meta')) {
         return;
     }
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
@@ -278,12 +425,21 @@ add_action('save_post_work', function (int $post_id) {
     }
 });
 
-// Enqueue de estilos y scripts (versión incrementada para limpiar caché)
+// Enqueue de tipografía refinada, módulos CSS y scripts GSAP/Lenis
 add_action('wp_enqueue_scripts', function () {
-    $version = '3.5.0';
+    $version = '4.0.0';
 
-    wp_enqueue_style('studio-services', get_template_directory_uri() . '/assets/css/services.css', [], $version);
+    // Respaldo Neo-Grotesco con pesos reales 300, 400, 500 y cursivas editoriales para sistemas sin Helvetica Neue instalada
+    wp_enqueue_style(
+        'studio-helvetica-fallback',
+        'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400;1,9..40,500&display=swap',
+        [],
+        null
+    );
+
+    wp_enqueue_style('studio-services', get_template_directory_uri() . '/assets/css/services.css', ['studio-helvetica-fallback'], $version);
     wp_enqueue_style('studio-blog', get_template_directory_uri() . '/assets/css/blog.css', ['studio-services'], $version);
+    wp_enqueue_style('studio-pages', get_template_directory_uri() . '/assets/css/pages.css', ['studio-blog'], $version);
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js', [], '3.12.5', true);
     wp_enqueue_script('gsap-scrolltrigger', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js', ['gsap'], '3.12.5', true);
