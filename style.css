@@ -1,7 +1,12 @@
+### `style.css`
+```css
 /*
 Theme Name: Custom Studio
 Theme URI: https://davidlayana.com
 Author: José David Layana
-Description: Tema a medida con Lenis Scroll y animaciones GSAP estilo Awwwards.
-Version: 1.0.0
+Description: Tema a medida con arquitectura modular, administración nativa, Lenis Scroll y animaciones GSAP.
+Version: 4.2.0
+Requires at least: 6.2
+Requires PHP: 8.0
+Text Domain: custom-studio
 */

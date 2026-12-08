@@ -3,21 +3,46 @@ document.addEventListener("DOMContentLoaded", () => {
     "(prefers-reduced-motion: reduce)",
   ).matches;
   const useGsap = typeof gsap !== "undefined";
+  const config =
+    typeof window.studioConfig === "object" && window.studioConfig !== null
+      ? window.studioConfig
+      : {};
 
-  // 1. Menú Móvil Fullscreen
+  // 1. Menú Móvil Fullscreen con trampa de foco e inert
   const mobileTrigger = document.getElementById("mobileMenuTrigger");
   const mobileClose = document.getElementById("mobileMenuClose");
   const mobileOverlay = document.getElementById("mobileNavOverlay");
 
-  const setMobileNavOpen = (isOpen) => {
+  const getFocusableInOverlay = () => {
+    if (!mobileOverlay) return [];
+    return Array.from(
+      mobileOverlay.querySelectorAll(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+  };
+
+  const setMobileNavOpen = (isOpen, restoreFocus = true) => {
     if (!mobileOverlay || !mobileTrigger) return;
     mobileOverlay.classList.toggle("is-open", isOpen);
     mobileOverlay.setAttribute("aria-hidden", String(!isOpen));
+    mobileOverlay.inert = !isOpen;
     mobileTrigger.setAttribute("aria-expanded", String(isOpen));
     document.body.classList.toggle("mobile-nav-open", isOpen);
+
+    if (isOpen) {
+      const target = mobileClose || getFocusableInOverlay()[0];
+      if (target) {
+        window.requestAnimationFrame(() => target.focus());
+      }
+    } else if (restoreFocus) {
+      mobileTrigger.focus();
+    }
   };
 
   if (mobileTrigger && mobileOverlay) {
+    mobileOverlay.inert = true;
+
     mobileTrigger.addEventListener("click", () => {
       const open = mobileOverlay.classList.contains("is-open");
       setMobileNavOpen(!open);
@@ -28,18 +53,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && mobileOverlay.classList.contains("is-open")) {
+      if (!mobileOverlay.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
         setMobileNavOpen(false);
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = getFocusableInOverlay();
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
   }
 
-  // 2. Transiciones de Página con Curva Elástica / Media Luna (GSAP — Estilo Dennis Snellenberg)
-  const cameFromInternalNav =
-    sessionStorage.getItem("studio_nav_transition") === "1";
-  const pendingNavLabel = sessionStorage.getItem("studio_nav_label") || "";
-  sessionStorage.removeItem("studio_nav_transition");
-  sessionStorage.removeItem("studio_nav_label");
+  // 2. Transiciones de Página con Curva Elástica (GSAP — Estilo Dennis Snellenberg)
+  let cameFromInternalNav = false;
+  let pendingNavLabel = "";
+
+  try {
+    cameFromInternalNav =
+      sessionStorage.getItem("studio_nav_transition") === "1";
+    pendingNavLabel = sessionStorage.getItem("studio_nav_label") || "";
+    sessionStorage.removeItem("studio_nav_transition");
+    sessionStorage.removeItem("studio_nav_label");
+  } catch {
+    // sessionStorage puede estar deshabilitado en navegación privada estricta
+  }
 
   const transitionOverlay = document.getElementById("pageTransition");
   const transitionLabel = document.getElementById("pageTransitionLabel");
@@ -54,25 +102,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const inferLabelFromLink = (link) => {
     const explicit = (link.getAttribute("data-transition-label") || "").trim();
     if (explicit) return explicit;
-
     try {
       const path = new URL(link.href, window.location.origin).pathname
         .replace(/\/+$/, "")
         .toLowerCase();
       if (path === "" || path === "/") return "Home";
-      if (path.startsWith("/work")) return "Work";
+      if (path.startsWith("/work") || path.startsWith("/especialidad")) {
+        return "Work";
+      }
       if (path.startsWith("/blog")) return "Blog";
       if (path.startsWith("/about")) return "About";
       if (path.startsWith("/contact")) return "Contact";
     } catch {
       // fallback al texto del enlace
     }
-
     const text = (link.textContent || "").replace(/[↗←]/g, "").trim();
     return text.length > 26 ? `${text.slice(0, 26)}…` : text || "Studio";
   };
 
-  // Animación de ENTRADA (subida de cortinilla con borde inferior curvo elástico)
   if (
     transitionOverlay &&
     transitionLabel &&
@@ -87,16 +134,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     gsap.set(transitionOverlay, { y: "0vh" });
     if (transitionCurveTop) gsap.set(transitionCurveTop, { height: "0vh" });
-    if (transitionCurveBottom)
+    if (transitionCurveBottom) {
       gsap.set(transitionCurveBottom, { height: "18vh" });
+    }
     if (transitionInner) gsap.set(transitionInner, { opacity: 1, y: 0 });
 
     const enterTl = gsap.timeline({
       onComplete: () => {
         transitionOverlay.classList.remove("is-active");
         gsap.set(transitionOverlay, { y: "125vh" });
-        if (transitionCurveBottom)
+        if (transitionCurveBottom) {
           gsap.set(transitionCurveBottom, { height: "0vh" });
+        }
       },
     });
 
@@ -133,7 +182,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Animación de SALIDA (subida desde abajo con domo superior curvo elástico)
   if (
     transitionOverlay &&
     transitionLabel &&
@@ -154,6 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      if (!(e.target instanceof Element)) return;
       const link = e.target.closest("a[href]");
       if (!link) return;
 
@@ -184,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
         targetUrl.pathname.replace(/\/+$/, "") ===
         window.location.pathname.replace(/\/+$/, "");
       if (samePath && targetUrl.search === window.location.search) {
-        setMobileNavOpen(false);
+        setMobileNavOpen(false, false);
         return;
       }
 
@@ -195,18 +244,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
       e.preventDefault();
       isNavigating = true;
-      setMobileNavOpen(false);
+      setMobileNavOpen(false, false);
 
       const label = inferLabelFromLink(link);
       transitionLabel.textContent = label;
-      sessionStorage.setItem("studio_nav_transition", "1");
-      sessionStorage.setItem("studio_nav_label", label);
+
+      try {
+        sessionStorage.setItem("studio_nav_transition", "1");
+        sessionStorage.setItem("studio_nav_label", label);
+      } catch {
+        // continuar navegación normalmente
+      }
 
       transitionOverlay.classList.add("is-active");
       gsap.set(transitionOverlay, { y: "125vh" });
       if (transitionCurveTop) gsap.set(transitionCurveTop, { height: "20vh" });
-      if (transitionCurveBottom)
+      if (transitionCurveBottom) {
         gsap.set(transitionCurveBottom, { height: "0vh" });
+      }
       if (transitionInner) gsap.set(transitionInner, { opacity: 0, y: 26 });
 
       const exitTl = gsap.timeline({
@@ -249,129 +304,136 @@ document.addEventListener("DOMContentLoaded", () => {
       exitTl.to({}, { duration: 0.16 });
     });
 
-    // Protección contra bfcache (botón Atrás del navegador)
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) {
         isNavigating = false;
         transitionOverlay.classList.remove("is-active");
         gsap.set(transitionOverlay, { y: "125vh" });
         if (transitionCurveTop) gsap.set(transitionCurveTop, { height: "0vh" });
-        if (transitionCurveBottom)
+        if (transitionCurveBottom) {
           gsap.set(transitionCurveBottom, { height: "0vh" });
+        }
       }
     });
   }
 
-  // 3. Preloader con saludos multi-idioma (solo primera visita directa a front-page)
-  const words = [
-    "Hello",
-    "Bonjour",
-    "Ciao",
-    "Olá",
-    "Hallo",
-    "Привет",
-    "你好",
-    "안녕하세요",
-    "नमस्ते",
-    "नमः",
-    "مرحباً",
-    "שלום",
-    "Imanalla",
-    "Hola",
-  ];
-
+  // 3. Preloader con saludos multilingües (solo primera visita de la sesión, con fallback seguro)
   const textEl = document.querySelector("#preloaderText");
   const overlay = document.querySelector("#preloader");
-  let currentIndex = 0;
 
   if (textEl && overlay) {
-    if (cameFromInternalNav || prefersReducedMotion) {
-      overlay.style.display = "none";
-    } else {
-      const wordInterval = setInterval(() => {
-        currentIndex++;
-        if (currentIndex < words.length) {
-          textEl.textContent = words[currentIndex];
-        } else {
-          clearInterval(wordInterval);
-          if (useGsap) {
-            gsap.to(overlay, {
-              yPercent: -100,
-              duration: 0.8,
-              ease: "power3.inOut",
-              onComplete: () => {
-                overlay.style.display = "none";
-              },
-            });
-          } else {
-            overlay.style.display = "none";
-          }
-        }
-      }, 150);
+    let preloaderSeen = false;
+    try {
+      preloaderSeen = sessionStorage.getItem("studio_preloader_seen") === "1";
+    } catch {
+      preloaderSeen = false;
     }
-  }
 
-  // 4. Detección automática de ubicación (Hero + About + Contact) y reloj local en vivo
-  const locationEl = document.querySelector("#userLocation");
-  const inlineLocations = document.querySelectorAll(
-    "[data-live-location-inline]",
-  );
-
-  if (locationEl || inlineLocations.length) {
-    const applyLocation = (city, country) => {
-      if (locationEl) {
-        locationEl.innerHTML = `Located<br>in ${city},<br>${country}`;
+    const dismissPreloader = (immediate = false) => {
+      try {
+        sessionStorage.setItem("studio_preloader_seen", "1");
+      } catch {
+        // ignorar
       }
-      inlineLocations.forEach((el) => {
-        el.textContent = `${city}, ${country}`;
+
+      if (immediate || !useGsap) {
+        overlay.style.display = "none";
+        return;
+      }
+
+      gsap.to(overlay, {
+        yPercent: -100,
+        duration: 0.72,
+        ease: "power3.inOut",
+        onComplete: () => {
+          overlay.style.display = "none";
+        },
       });
     };
 
-    const cachedLoc = sessionStorage.getItem("studio_geo_cache");
-    if (cachedLoc) {
-      try {
-        const parsed = JSON.parse(cachedLoc);
-        if (parsed.city && parsed.country) {
-          applyLocation(parsed.city, parsed.country);
-        }
-      } catch {
-        // continuar con fetch
-      }
+    if (
+      cameFromInternalNav ||
+      prefersReducedMotion ||
+      preloaderSeen ||
+      config.enablePreloader === false
+    ) {
+      dismissPreloader(true);
     } else {
-      fetch("https://ipapi.co/json/")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data && data.country_name) {
-            const city = data.city || "Guayaquil";
-            const country = data.country_name;
-            sessionStorage.setItem(
-              "studio_geo_cache",
-              JSON.stringify({ city, country }),
-            );
-            applyLocation(city, country);
-          }
-        })
-        .catch(() => {});
+      const words = [
+        "Hello",
+        "Bonjour",
+        "Ciao",
+        "Olá",
+        "Hallo",
+        "Привет",
+        "你好",
+        "안녕하세요",
+        "नमस्ते",
+        "Imanalla",
+        "Hola",
+      ];
+      let currentIndex = 0;
+
+      const wordInterval = window.setInterval(() => {
+        currentIndex += 1;
+        if (currentIndex < words.length) {
+          textEl.textContent = words[currentIndex];
+        } else {
+          window.clearInterval(wordInterval);
+          dismissPreloader(false);
+        }
+      }, 135);
+
+      // Respaldo de seguridad para nunca bloquear la vista
+      window.setTimeout(() => {
+        window.clearInterval(wordInterval);
+        if (overlay.style.display !== "none") {
+          dismissPreloader(true);
+        }
+      }, 3600);
     }
   }
 
+  // 4. Reloj local del estudio en Contact (usa la zona horaria configurada en WordPress, sin APIs externas)
   const localTimeEl = document.getElementById("contactLocalTime");
   if (localTimeEl) {
+    const studioTz =
+      typeof config.timezone === "string" && config.timezone.trim() !== ""
+        ? config.timezone.trim()
+        : "America/Guayaquil";
+
     const updateLocalClock = () => {
       try {
+        const now = new Date();
         const formatted = new Intl.DateTimeFormat("es-EC", {
           hour: "2-digit",
           minute: "2-digit",
           hour12: false,
-          timeZone: "America/Guayaquil",
-        }).format(new Date());
-        localTimeEl.textContent = `Hora local: ${formatted} (GMT-5)`;
+          timeZone: studioTz,
+        }).format(now);
+        const tzShort = new Intl.DateTimeFormat("en-US", {
+          timeZone: studioTz,
+          timeZoneName: "shortOffset",
+        })
+          .formatToParts(now)
+          .find((part) => part.type === "timeZoneName")?.value;
+
+        localTimeEl.textContent = tzShort
+          ? `Hora local: ${formatted} (${tzShort})`
+          : `Hora local: ${formatted}`;
       } catch {
         localTimeEl.textContent = "";
       }
     };
+
     updateLocalClock();
-    setInterval(updateLocalClock, 30000);
+    window.setInterval(updateLocalClock, 30000);
+  }
+
+  // Foco accesible tras respuesta del formulario de contacto (PRG)
+  const contactStatus = document.getElementById("contact-form-status");
+  if (contactStatus && contactStatus.querySelector(".contact-alert")) {
+    contactStatus.focus({ preventScroll: true });
   }
 
   // 5. Lenis Smooth Scroll conectado a GSAP ScrollTrigger
@@ -395,81 +457,186 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       const raf = (time) => {
         lenis.raf(time);
-        requestAnimationFrame(raf);
+        window.requestAnimationFrame(raf);
       };
-      requestAnimationFrame(raf);
+      window.requestAnimationFrame(raf);
     }
   }
 
-  // 6. Marquesina Gigante Continua
+  // 6. Marquesina Gigante Continua (se pausa fuera de pantalla o cuando la pestaña está oculta)
   const heroSlider = document.querySelector("#heroSlider");
+  const heroSection = document.querySelector(".hero-section");
   if (heroSlider && useGsap && !prefersReducedMotion) {
     let xPercent = 0;
-    const direction = -1;
     const speed = 0.025;
+    let isHeroVisible = true;
+    let rafId = 0;
 
     const animateMarquee = () => {
+      if (!isHeroVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       if (xPercent <= -50) xPercent = 0;
-      if (xPercent > 0) xPercent = -50;
       gsap.set(heroSlider, { xPercent });
-      xPercent += speed * direction;
-      requestAnimationFrame(animateMarquee);
+      xPercent -= speed;
+      rafId = window.requestAnimationFrame(animateMarquee);
     };
-    requestAnimationFrame(animateMarquee);
+
+    const startMarquee = () => {
+      if (!rafId && isHeroVisible && !document.hidden) {
+        rafId = window.requestAnimationFrame(animateMarquee);
+      }
+    };
+
+    if ("IntersectionObserver" in window && heroSection) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isHeroVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          if (isHeroVisible) {
+            startMarquee();
+          }
+        },
+        { threshold: 0.01 },
+      );
+      observer.observe(heroSection);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) startMarquee();
+    });
+
+    startMarquee();
   }
 
-  // 7. Acordeón de Especialidades
-  const accordionTriggers = document.querySelectorAll(
-    ".service-accordion-trigger",
+  // 7. Acordeón de Especialidades accesible (con hidden + recálculo en resize)
+  const accordionTriggers = Array.from(
+    document.querySelectorAll(".service-accordion-trigger"),
   );
+
+  const closeAccordionItem = (trigger) => {
+    const panelId = trigger.getAttribute("aria-controls");
+    const panel = panelId
+      ? document.getElementById(panelId)
+      : trigger.nextElementSibling;
+    const plus = trigger.querySelector(".service-plus");
+
+    trigger.setAttribute("aria-expanded", "false");
+    if (plus) plus.style.transform = "rotate(0deg)";
+
+    if (!panel) return;
+    if (prefersReducedMotion) {
+      panel.style.maxHeight = "0px";
+      panel.hidden = true;
+      return;
+    }
+
+    panel.style.maxHeight = "0px";
+    window.setTimeout(() => {
+      if (trigger.getAttribute("aria-expanded") === "false") {
+        panel.hidden = true;
+      }
+    }, 460);
+  };
+
+  const openAccordionItem = (trigger) => {
+    const panelId = trigger.getAttribute("aria-controls");
+    const panel = panelId
+      ? document.getElementById(panelId)
+      : trigger.nextElementSibling;
+    const plus = trigger.querySelector(".service-plus");
+
+    if (!panel) return;
+    panel.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    if (plus) plus.style.transform = "rotate(45deg)";
+
+    window.requestAnimationFrame(() => {
+      panel.style.maxHeight = `${panel.scrollHeight}px`;
+    });
+  };
+
   accordionTriggers.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const panel = btn.nextElementSibling;
-      const plus = btn.querySelector(".service-plus");
       const isOpen = btn.getAttribute("aria-expanded") === "true";
 
       accordionTriggers.forEach((other) => {
-        if (other !== btn) {
-          other.setAttribute("aria-expanded", "false");
-          if (other.nextElementSibling) {
-            other.nextElementSibling.style.maxHeight = "0px";
-          }
-          const otherPlus = other.querySelector(".service-plus");
-          if (otherPlus) otherPlus.style.transform = "rotate(0deg)";
+        if (other !== btn && other.getAttribute("aria-expanded") === "true") {
+          closeAccordionItem(other);
         }
       });
 
-      if (!isOpen && panel) {
-        btn.setAttribute("aria-expanded", "true");
-        panel.style.maxHeight = `${panel.scrollHeight}px`;
-        if (plus) plus.style.transform = "rotate(45deg)";
-      } else if (panel) {
-        btn.setAttribute("aria-expanded", "false");
-        panel.style.maxHeight = "0px";
-        if (plus) plus.style.transform = "rotate(0deg)";
+      if (isOpen) {
+        closeAccordionItem(btn);
+      } else {
+        openAccordionItem(btn);
       }
     });
   });
 
-  // 8. Selector interactivo de servicio en page-contact.php
-  const servicePills = document.querySelectorAll(".contact-service-pill");
+  window.addEventListener("resize", () => {
+    accordionTriggers.forEach((btn) => {
+      if (btn.getAttribute("aria-expanded") === "true") {
+        const panelId = btn.getAttribute("aria-controls");
+        const panel = panelId
+          ? document.getElementById(panelId)
+          : btn.nextElementSibling;
+        if (panel && !panel.hidden) {
+          panel.style.maxHeight = `${panel.scrollHeight}px`;
+        }
+      }
+    });
+  });
+
+  // 8. Selector accesible de servicio en page-contact.php (role="radiogroup" + flechas)
+  const servicePills = Array.from(
+    document.querySelectorAll(".contact-service-pill"),
+  );
   const serviceInput = document.getElementById("contact_service");
+
   if (servicePills.length && serviceInput) {
-    servicePills.forEach((pill) => {
-      pill.addEventListener("click", () => {
-        servicePills.forEach((p) => {
-          p.classList.remove("active");
-          p.setAttribute("aria-pressed", "false");
-        });
-        pill.classList.add("active");
-        pill.setAttribute("aria-pressed", "true");
-        serviceInput.value = pill.getAttribute("data-service-value") || "";
+    const selectServicePill = (pill, moveFocus = false) => {
+      servicePills.forEach((p) => {
+        const active = p === pill;
+        p.classList.toggle("active", active);
+        p.setAttribute("aria-checked", String(active));
+        p.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      serviceInput.value = pill.getAttribute("data-service-value") || "";
+      if (moveFocus) pill.focus();
+    };
+
+    servicePills.forEach((pill, index) => {
+      pill.addEventListener("click", () => selectServicePill(pill, false));
+      pill.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          const next = servicePills[(index + 1) % servicePills.length];
+          selectServicePill(next, true);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const prev =
+            servicePills[
+              (index - 1 + servicePills.length) % servicePills.length
+            ];
+          selectServicePill(prev, true);
+        }
       });
     });
   }
 
-  // 9. HOVER PREVIEW MODAL UNIFICADO (#previewModal / #previewSlider)
+  // 9. Hover Preview Modal Unificado (solo escritorio con puntero fino)
   const previewController = initHoverPreviewModal();
+
+  function isSafeImageUrl(rawUrl) {
+    if (!rawUrl) return false;
+    try {
+      const parsed = new URL(rawUrl, window.location.origin);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }
 
   function initHoverPreviewModal() {
     const modal = document.getElementById("previewModal");
@@ -478,7 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "(hover: hover) and (pointer: fine)",
     ).matches;
 
-    if (!modal || !previewSlider || !hasHoverPointer) {
+    if (!modal || !previewSlider || !hasHoverPointer || prefersReducedMotion) {
       return { rebuild: () => {}, hide: () => {} };
     }
 
@@ -491,7 +658,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ).filter((el) => el.style.display !== "none");
 
       imageToSlideIdx.clear();
-      previewSlider.innerHTML = "";
+      previewSlider.textContent = "";
 
       triggers.forEach((trigger) => {
         const imgUrl = (
@@ -499,7 +666,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ).trim();
         const title = (trigger.getAttribute("data-preview-title") || "").trim();
 
-        if (!imgUrl) {
+        if (!isSafeImageUrl(imgUrl)) {
           trigger.dataset.syncedIdx = "-1";
           return;
         }
@@ -517,7 +684,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const img = document.createElement("img");
           img.src = imgUrl;
           img.alt = title;
-          img.loading = "eager";
+          img.loading = "lazy";
           img.decoding = "async";
 
           slide.appendChild(img);
@@ -538,7 +705,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let setX = null;
     let setY = null;
-
     if (useGsap) {
       gsap.set(modal, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
       setX = gsap.quickTo(modal, "x", { duration: 0.5, ease: "power3.out" });
@@ -605,6 +771,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("mousemove", (e) => {
       moveModal(e.clientX, e.clientY);
 
+      if (!(e.target instanceof Element)) {
+        hide();
+        return;
+      }
+
       const trigger = e.target.closest(".js-preview-trigger");
       if (trigger && trigger.style.display !== "none") {
         const idx = parseInt(trigger.dataset.syncedIdx || "-1", 10);
@@ -644,27 +815,63 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // 11. Filtro de categorías (Blog y Archive Work)
-  const catButtons = document.querySelectorAll(".cat-pill");
-  const postRows = document.querySelectorAll(".blog-post-row");
+  // 11. Filtro de categorías / especialidades (Blog y Archive Work) con estado vacío claro
+  const catButtons = Array.from(document.querySelectorAll("button.cat-pill"));
+  const postRows = Array.from(document.querySelectorAll(".blog-post-row"));
+  const tableHead = document.querySelector(".work-archive-table-head");
+  const filterEmptyState = document.getElementById("filterEmptyState");
+  const filterEmptyMessage = document.getElementById("filterEmptyMessage");
+  const resetFilterBtn = document.querySelector(".js-reset-filter");
 
-  if (catButtons.length && postRows.length) {
-    catButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        catButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const selectedCat = btn.dataset.category || "all";
-
-        postRows.forEach((row) => {
-          const rowCats = (row.dataset.cat || "").split(" ").filter(Boolean);
-          const matches =
-            selectedCat === "all" || rowCats.includes(selectedCat);
-          row.style.display = matches ? "block" : "none";
-        });
-
-        previewController.hide();
-        previewController.rebuild();
+  if (catButtons.length) {
+    const applyCategoryFilter = (btn) => {
+      catButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
       });
+
+      const selectedCat = btn.dataset.category || "all";
+      let visibleCount = 0;
+
+      postRows.forEach((row) => {
+        const rowCats = (row.dataset.cat || "").split(" ").filter(Boolean);
+        const matches = selectedCat === "all" || rowCats.includes(selectedCat);
+        row.style.display = matches ? "block" : "none";
+        if (matches) visibleCount += 1;
+      });
+
+      if (tableHead) {
+        tableHead.style.display = visibleCount > 0 ? "" : "none";
+      }
+
+      if (filterEmptyState) {
+        const isEmpty = visibleCount === 0;
+        filterEmptyState.hidden = !isEmpty;
+        if (isEmpty && filterEmptyMessage) {
+          const customNote = (btn.dataset.emptyNote || "").trim();
+          if (customNote !== "") {
+            filterEmptyMessage.textContent = customNote;
+          }
+        }
+      }
+
+      previewController.hide();
+      previewController.rebuild();
+    };
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener("click", () => applyCategoryFilter(btn));
     });
+
+    if (resetFilterBtn) {
+      resetFilterBtn.addEventListener("click", () => {
+        const allBtn = catButtons.find((b) => b.dataset.category === "all");
+        if (allBtn) {
+          applyCategoryFilter(allBtn);
+          allBtn.focus();
+        }
+      });
+    }
   }
 });

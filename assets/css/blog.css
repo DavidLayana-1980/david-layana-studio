@@ -1,7 +1,7 @@
 :root {
   --blog-bg: #0a0a0a;
   --text-white: #ffffff;
-  --text-muted: rgba(255, 255, 255, 0.5);
+  --text-muted: rgba(255, 255, 255, 0.68);
   --border-line: rgba(255, 255, 255, 0.15);
   --font-stack: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ease: cubic-bezier(0.76, 0, 0.24, 1);
@@ -361,4 +361,71 @@ body.single-article-body {
     font-size: 1.04rem;
     line-height: 1.75;
   }
+}
+
+/* =========================================
+   ESTADOS VACÍOS, PAGINACIÓN Y AUTOR FLEX
+   ========================================= */
+.author-box--flex {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.filter-empty-state {
+  margin-top: 28px;
+  padding: 32px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.filter-empty-state[hidden] {
+  display: none;
+}
+
+.filter-empty-message {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 62ch;
+}
+
+.studio-pagination {
+  margin-top: 56px;
+}
+
+.studio-pagination .nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio-pagination .page-numbers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--border-line);
+  border-radius: 100px;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.studio-pagination .page-numbers:hover,
+.studio-pagination .page-numbers.current {
+  border-color: #455ce9;
+  background-color: #455ce9;
+  color: #ffffff;
 }

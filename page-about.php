@@ -3,7 +3,7 @@
 /**
  * Template Name: About Page
  *
- * Plantilla minimalista para /about/ — custom-studio
+ * Plantilla minimalista para /about/ — administrable desde Studio Admin → Página About
  */
 
 if (!defined('ABSPATH')) {
@@ -16,142 +16,161 @@ $contact_page = get_page_by_path('contact');
 $contact_url  = $contact_page ? get_permalink($contact_page) : home_url('/contact/');
 $work_url     = get_post_type_archive_link('work') ?: home_url('/work/');
 
-$pillars = [
-    [
-        'num'   => '01',
-        'title' => 'Arquitectura sin deuda técnica',
-        'desc'  => 'Cada línea tiene una razón de ser. Construyo temas personalizados en WordPress, PHP estricto y JavaScript nativo que cargan en milisegundos, sin constructores visuales pesados ni capas de plugins que comprometan la estabilidad.',
-    ],
-    [
-        'num'   => '02',
-        'title' => 'IA con criterio humano',
-        'desc'  => 'Integro modelos de lenguaje, agentes y automatizaciones donde realmente multiplican la capacidad operativa — no como adorno. La tecnología ejecuta; el criterio estratégico, editorial y de negocio sigue siendo humano.',
-    ],
-    [
-        'num'   => '03',
-        'title' => 'Diseño funcional',
-        'desc'  => 'La estética minimalista no consiste en quitar elementos, sino en dejar únicamente lo que comunica y convierte. Tipografía cuidada, jerarquía visual clara y micro-interacciones fluidas al servicio del propósito.',
-    ],
-];
+$kicker       = (string) studio_get_option('about_kicker', '( Criterio, Oficio & Movilidad )');
+$title_html   = (string) studio_get_option('about_title_html', 'Software con <em>propósito</em>, arquitectura limpia y <em>libertad técnica</em>.');
+$col1_label   = (string) studio_get_option('about_col1_label', '01 / Enfoque profesional');
+$col1_heading = (string) studio_get_option('about_col1_heading', '');
+$col1_paras   = studio_split_paragraphs((string) studio_get_option('about_col1_body', ''));
+$col2_label   = (string) studio_get_option('about_col2_label', '02 / Trayectoria & movilidad');
+$col2_heading = (string) studio_get_option('about_col2_heading_html', '');
+$col2_paras   = studio_split_paragraphs((string) studio_get_option('about_col2_body', ''));
+$location     = (string) studio_get_option('studio_location', 'Guayaquil, Ecuador');
+$modality     = (string) studio_get_option('studio_modality', 'Remoto · Proyectos Globales');
 
-$stack_groups = [
-    [
-        'category' => 'Core & Arquitectura',
-        'items'    => ['WordPress Custom Architecture', 'PHP 8+ (Strict Types)', 'Custom Post Types & Meta API', 'REST API / Webhooks', 'MySQL'],
-    ],
-    [
-        'category' => 'Frontend & Movimiento',
-        'items'    => ['JavaScript (ES6+)', 'HTML5 Semántico', 'CSS3 Moderno / Grid', 'GSAP & ScrollTrigger', 'Lenis Smooth Scroll'],
-    ],
-    [
-        'category' => 'IA & Automatización',
-        'items'    => ['Python', 'LLMs & Prompt Engineering', 'Agentes Autónomos', 'n8n Workflows', 'Integraciones API B2B'],
-    ],
-    [
-        'category' => 'Rendimiento & Operación',
-        'items'    => ['Core Web Vitals 100', 'SEO Técnico Estructural', 'Git / GitHub Actions', 'CI/CD', 'Seguridad & Hardening WP'],
-    ],
-];
+$show_pillars   = (bool) studio_get_option('about_show_pillars', 1);
+$pillars        = $show_pillars ? studio_get_about_pillars() : [];
+$pillars_kicker = (string) studio_get_option('about_pillars_kicker', '( Principios de Trabajo )');
+$pillars_title  = (string) studio_get_option('about_pillars_title', 'Tres pilares que sostienen cada entrega');
+
+$show_stack   = (bool) studio_get_option('about_show_stack', 1);
+$stack_groups = $show_stack ? studio_get_about_stack() : [];
+$stack_kicker = (string) studio_get_option('about_stack_kicker', '( Stack Tecnológico )');
+$stack_title  = (string) studio_get_option('about_stack_title', 'Herramientas elegidas por longevidad y rendimiento');
+
+$cta_kicker  = (string) studio_get_option('about_cta_kicker', '( Siguiente paso )');
+$cta_title   = (string) studio_get_option('about_cta_title_html', '¿Construimos algo con <em>criterio</em>?');
+$cta_primary = (string) studio_get_option('about_cta_primary_text', 'Iniciar conversación');
+$cta_second  = (string) studio_get_option('about_cta_secondary_text', 'Ver casos de estudio');
 ?>
 
-<main class="studio-page-main about-page-main">
+<main id="main-content" class="studio-page-main about-page-main">
     <div class="studio-page-container">
         <!-- Encabezado Editorial -->
         <header class="studio-page-hero">
-            <span class="label">( Criterio, Oficio &amp; Movilidad )</span>
+            <?php if ($kicker !== '') : ?>
+                <span class="label"><?php echo esc_html($kicker); ?></span>
+            <?php endif; ?>
             <h1 class="studio-hero-title">
-                Software con <em class="editorial-italic">propósito</em>, arquitectura limpia y <em class="editorial-italic">libertad técnica</em>.
+                <?php echo studio_sanitize_editorial_html($title_html); ?>
             </h1>
         </header>
 
         <!-- Dos Columnas: Enfoque Profesional + Trayectoria & Visión Nómada -->
         <section class="about-narrative-grid" aria-label="Enfoque profesional y trayectoria">
             <div class="about-narrative-col">
-                <span class="about-sub-label">01 / Enfoque profesional</span>
-                <h2 class="about-col-heading">Desarrollo web a medida, sin el lastre de los plugins innecesarios.</h2>
-                <p class="about-body-copy">
-                    Trabajo en la intersección entre el diseño editorial y la ingeniería limpia. En lugar de ensamblar sitios frágiles a base de plantillas genéricas y decenas de plugins que nadie controla, diseño y programo arquitecturas propias en WordPress y JavaScript moderno pensadas para durar años.
-                </p>
-                <p class="about-body-copy">
-                    Cada proyecto parte del problema real del negocio: claridad de mensaje, velocidad de carga real, mantenimiento sencillo para tu equipo y control absoluto del código fuente.
-                </p>
+                <?php if ($col1_label !== '') : ?>
+                    <span class="about-sub-label"><?php echo esc_html($col1_label); ?></span>
+                <?php endif; ?>
+                <?php if ($col1_heading !== '') : ?>
+                    <h2 class="about-col-heading"><?php echo esc_html($col1_heading); ?></h2>
+                <?php endif; ?>
+                <?php foreach ($col1_paras as $para) : ?>
+                    <p class="about-body-copy"><?php echo esc_html($para); ?></p>
+                <?php endforeach; ?>
             </div>
 
             <div class="about-narrative-col">
-                <span class="about-sub-label">02 / Trayectoria &amp; movilidad</span>
-                <h2 class="about-col-heading">Oficio independiente con visión de <em class="editorial-italic">nómada digital</em>.</h2>
-                <p class="about-body-copy">
-                    Desde Ecuador colaboro de forma directa con fundadores, estudios y empresas B2B en distintos husos horarios. La movilidad geográfica no es una moda: es la consecuencia natural de trabajar con procesos asíncronos claros, código versionado y entregas predecibles.
-                </p>
-                <p class="about-body-copy">
-                    Menos reuniones vacías, más criterio técnico y comunicación directa con quien diseña y escribe cada línea de tu plataforma.
-                </p>
+                <?php if ($col2_label !== '') : ?>
+                    <span class="about-sub-label"><?php echo esc_html($col2_label); ?></span>
+                <?php endif; ?>
+                <?php if ($col2_heading !== '') : ?>
+                    <h2 class="about-col-heading"><?php echo studio_sanitize_editorial_html($col2_heading); ?></h2>
+                <?php endif; ?>
+                <?php foreach ($col2_paras as $para) : ?>
+                    <p class="about-body-copy"><?php echo esc_html($para); ?></p>
+                <?php endforeach; ?>
 
-                <div class="about-live-meta">
-                    <div>
-                        <span class="meta-kicker">Ubicación actual</span>
-                        <span class="meta-val" data-live-location-inline>Guayaquil, Ecuador</span>
+                <?php if ($location !== '' || $modality !== '') : ?>
+                    <div class="about-live-meta">
+                        <?php if ($location !== '') : ?>
+                            <div>
+                                <span class="meta-kicker">Ubicación actual</span>
+                                <span class="meta-val"><?php echo esc_html($location); ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <?php if ($modality !== '') : ?>
+                            <div>
+                                <span class="meta-kicker">Modalidad</span>
+                                <span class="meta-val"><?php echo esc_html($modality); ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
-                    <div>
-                        <span class="meta-kicker">Modalidad</span>
-                        <span class="meta-val">Remoto &middot; Proyectos Globales</span>
-                    </div>
-                </div>
+                <?php endif; ?>
             </div>
         </section>
 
         <!-- Tres Bloques de Pilares -->
-        <section class="about-pillars-section" aria-label="Pilares de trabajo">
-            <header class="section-intro-bar">
-                <span class="label">( Principios de Trabajo )</span>
-                <h2 class="section-subtitle">Tres pilares que sostienen cada entrega</h2>
-            </header>
+        <?php if (!empty($pillars)) : ?>
+            <section class="about-pillars-section" aria-label="Pilares de trabajo">
+                <header class="section-intro-bar">
+                    <?php if ($pillars_kicker !== '') : ?>
+                        <span class="label"><?php echo esc_html($pillars_kicker); ?></span>
+                    <?php endif; ?>
+                    <?php if ($pillars_title !== '') : ?>
+                        <h2 class="section-subtitle"><?php echo esc_html($pillars_title); ?></h2>
+                    <?php endif; ?>
+                </header>
 
-            <div class="about-pillars-grid">
-                <?php foreach ($pillars as $pillar) : ?>
-                    <article class="about-pillar-card">
-                        <span class="pillar-num"><?php echo esc_html($pillar['num']); ?></span>
-                        <h3 class="pillar-title"><?php echo esc_html($pillar['title']); ?></h3>
-                        <p class="pillar-desc"><?php echo esc_html($pillar['desc']); ?></p>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        </section>
+                <div class="about-pillars-grid">
+                    <?php foreach ($pillars as $pillar) : ?>
+                        <article class="about-pillar-card">
+                            <span class="pillar-num" aria-hidden="true"><?php echo esc_html($pillar['num']); ?></span>
+                            <h3 class="pillar-title"><?php echo esc_html($pillar['title']); ?></h3>
+                            <p class="pillar-desc"><?php echo esc_html($pillar['desc']); ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
 
         <!-- Listado Limpio del Stack Tecnológico -->
-        <section class="about-stack-section" aria-label="Stack tecnológico">
-            <header class="section-intro-bar">
-                <span class="label">( Stack Tecnológico )</span>
-                <h2 class="section-subtitle">Herramientas elegidas por longevidad y rendimiento</h2>
-            </header>
+        <?php if (!empty($stack_groups)) : ?>
+            <section class="about-stack-section" aria-label="Stack tecnológico">
+                <header class="section-intro-bar">
+                    <?php if ($stack_kicker !== '') : ?>
+                        <span class="label"><?php echo esc_html($stack_kicker); ?></span>
+                    <?php endif; ?>
+                    <?php if ($stack_title !== '') : ?>
+                        <h2 class="section-subtitle"><?php echo esc_html($stack_title); ?></h2>
+                    <?php endif; ?>
+                </header>
 
-            <div class="stack-table">
-                <?php foreach ($stack_groups as $group) : ?>
-                    <div class="stack-row">
-                        <span class="stack-category"><?php echo esc_html($group['category']); ?></span>
-                        <div class="stack-items">
-                            <?php foreach ($group['items'] as $idx => $tech) : ?>
-                                <span class="stack-tech-item"><?php echo esc_html($tech); ?></span><?php if ($idx < count($group['items']) - 1) : ?><span class="stack-sep" aria-hidden="true">/</span><?php endif; ?>
-                            <?php endforeach; ?>
+                <div class="stack-table">
+                    <?php foreach ($stack_groups as $group) : ?>
+                        <div class="stack-row">
+                            <span class="stack-category"><?php echo esc_html($group['category']); ?></span>
+                            <div class="stack-items">
+                                <?php foreach ($group['items'] as $idx => $tech) : ?>
+                                    <span class="stack-tech-item"><?php echo esc_html($tech); ?></span><?php if ($idx < count($group['items']) - 1) : ?><span class="stack-sep" aria-hidden="true">/</span><?php endif; ?>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </section>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
 
         <!-- Cierre CTA con botones líquidos #455ce9 -->
         <section class="about-cta-band">
             <div>
-                <span class="label">( Siguiente paso )</span>
-                <h2 class="about-cta-title">¿Construimos algo con <em class="editorial-italic">criterio</em>?</h2>
+                <?php if ($cta_kicker !== '') : ?>
+                    <span class="label"><?php echo esc_html($cta_kicker); ?></span>
+                <?php endif; ?>
+                <?php if ($cta_title !== '') : ?>
+                    <h2 class="about-cta-title"><?php echo studio_sanitize_editorial_html($cta_title); ?></h2>
+                <?php endif; ?>
             </div>
             <div class="about-cta-actions">
-                <a href="<?php echo esc_url($contact_url); ?>" class="btn-liquid btn-liquid--primary" data-transition-label="Contact">
-                    Iniciar conversación ↗
-                </a>
-                <a href="<?php echo esc_url($work_url); ?>" class="btn-liquid" data-transition-label="Work">
-                    Ver casos de estudio ↗
-                </a>
+                <?php if ($cta_primary !== '') : ?>
+                    <a href="<?php echo esc_url($contact_url); ?>" class="btn-liquid btn-liquid--primary" data-transition-label="Contact">
+                        <?php echo esc_html($cta_primary); ?> <span aria-hidden="true">↗</span>
+                    </a>
+                <?php endif; ?>
+                <?php if ($cta_second !== '') : ?>
+                    <a href="<?php echo esc_url($work_url); ?>" class="btn-liquid" data-transition-label="Work">
+                        <?php echo esc_html($cta_second); ?> <span aria-hidden="true">↗</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </section>
     </div>

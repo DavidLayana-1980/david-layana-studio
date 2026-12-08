@@ -80,6 +80,7 @@ em,
 /* ==========================================================================
    2. CORTINILLA DE TRANSICIÓN CON CURVA ELÁSTICA / MEDIA LUNA (GSAP)
    ========================================================================== */
+
 .page-transition-overlay {
   position: fixed;
   top: 0;
@@ -169,6 +170,7 @@ em,
 /* ==========================================================================
    3. BOTONES Y PÍLDORAS CON RELLENO LÍQUIDO AZUL (#455ce9)
    ========================================================================== */
+
 .btn-liquid,
 .cat-pill,
 .work-all-btn {
@@ -260,6 +262,7 @@ em,
 /* ==========================================================================
    4. BASE EDITORIAL PARA PÁGINAS INTERNAS (ABOUT & CONTACT)
    ========================================================================== */
+
 .studio-page-main {
   background-color: #0a0a0a;
   color: #ffffff;
@@ -303,13 +306,14 @@ em,
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.66);
   margin-bottom: 12px;
 }
 
 /* ==========================================================================
    5. PLANTILLA PAGE-ABOUT.PHP
    ========================================================================== */
+
 .about-narrative-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -325,7 +329,7 @@ em,
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.66);
   margin-bottom: 20px;
 }
 
@@ -381,7 +385,7 @@ em,
   font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.62);
   margin-bottom: 20px;
   font-variant-numeric: tabular-nums;
 }
@@ -429,7 +433,7 @@ em,
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.48);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .stack-items {
@@ -472,6 +476,7 @@ em,
 /* ==========================================================================
    6. PLANTILLA PAGE-CONTACT.PHP (Retrato Circular 140px + Teléfono Directo)
    ========================================================================== */
+
 .contact-top-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
@@ -571,7 +576,7 @@ em,
 .contact-field-num {
   font-size: 0.82rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.62);
   padding-top: 4px;
   font-variant-numeric: tabular-nums;
 }
@@ -595,11 +600,12 @@ em,
   font-weight: 300;
   line-height: 1.5;
   padding: 6px 0;
-  outline: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
 }
 
 .contact-input::placeholder {
-  color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.56);
 }
 
 .contact-textarea {
@@ -680,7 +686,7 @@ em,
 .contact-live-time {
   font-size: 0.9rem;
   font-weight: 300;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.68);
   font-variant-numeric: tabular-nums;
 }
 
@@ -727,6 +733,7 @@ em,
 /* ==========================================================================
    7. RESPONSIVE TABLET Y MÓVIL
    ========================================================================== */
+
 @media (max-width: 960px) {
   .about-narrative-grid,
   .about-pillars-grid,
@@ -802,5 +809,87 @@ em,
 @media (prefers-reduced-motion: reduce) {
   .page-transition-overlay {
     display: none !important;
+  }
+}
+
+/* ==========================================================================
+   8. ESTADOS ACCESIBLES DE CONTACTO, REDES CON ICONO Y PÁGINA 404
+   ========================================================================== */
+
+.contact-input:focus-visible {
+  outline: none;
+  border-bottom-color: #8ea2ff;
+}
+
+.contact-input[aria-invalid="true"] {
+  border-bottom-color: #f87171;
+}
+
+.contact-field-error {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #fca5a5;
+}
+
+.contact-privacy-row {
+  padding: 28px 0 8px;
+}
+
+.contact-privacy-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+
+.contact-privacy-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--accent-blue);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.contact-privacy-link {
+  color: #a9b8ff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contact-social-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.error-404-container {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+.error-404-copy {
+  max-width: 56ch;
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-liquid,
+  .btn-liquid::before,
+  .cat-pill,
+  .cat-pill::before,
+  .work-all-btn,
+  .work-all-btn::before,
+  .contact-social-link,
+  .contact-social-link .social-arrow {
+    transition: none !important;
   }
 }

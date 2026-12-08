@@ -9,54 +9,84 @@ if (!defined('ABSPATH')) {
 }
 
 get_header();
+
+$enable_preloader = (bool) studio_get_option('enable_preloader', 1);
+$portrait         = studio_get_portrait_data('hero');
+$loc_line1        = (string) studio_get_option('hero_location_line1', 'Located');
+$loc_line2        = (string) studio_get_option('hero_location_line2', 'in Ecuador');
+$role_line1       = (string) studio_get_option('hero_role_line1', 'Freelance');
+$role_line2       = (string) studio_get_option('hero_role_line2', 'Designer & Developer');
+$marquee_text     = (string) studio_get_option('hero_marquee_text', 'David Layana — Web Studio — David Layana — Web Studio — ');
+$studio_name      = (string) studio_get_option('brand_studio_name', 'David Layana — Web Studio');
 ?>
 
-<!-- Preloader interactivo con saludos internacionales -->
-<div class="preloader-overlay" id="preloader" aria-hidden="true">
-    <div class="preloader-content">
-        <span class="preloader-dot"></span>
-        <span class="preloader-word" id="preloaderText">Hello</span>
+<?php if ($enable_preloader) : ?>
+    <!-- Preloader interactivo con saludos internacionales -->
+    <div class="preloader-overlay" id="preloader" aria-hidden="true">
+        <div class="preloader-content">
+            <span class="preloader-dot"></span>
+            <span class="preloader-word" id="preloaderText">Hello</span>
+        </div>
     </div>
-</div>
+<?php endif; ?>
 
-<main>
+<main id="main-content">
     <!-- Hero Section Principal (única sección con fondo gris #8c8f94) -->
-    <section class="hero-section">
+    <section class="hero-section" aria-label="Presentación">
         <div class="hero-container">
-            <!-- Píldora de Ubicación con Ciudad -->
-            <div class="hero-location-pill">
-                <span class="loc-text" id="userLocation">Located<br>in Ecuador</span>
-                <div class="globe-icon" aria-hidden="true">
-                    <svg class="globe-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="2" y1="12" x2="22" y2="12"></line>
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                    </svg>
+            <!-- Píldora de Ubicación -->
+            <?php if ($loc_line1 !== '' || $loc_line2 !== '') : ?>
+                <div class="hero-location-pill">
+                    <span class="loc-text" id="userLocation">
+                        <?php echo esc_html($loc_line1); ?>
+                        <?php if ($loc_line2 !== '') : ?>
+                            <br><?php echo esc_html($loc_line2); ?>
+                        <?php endif; ?>
+                    </span>
+                    <div class="globe-icon" aria-hidden="true">
+                        <svg class="globe-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                    </div>
                 </div>
-            </div>
+            <?php endif; ?>
 
-            <!-- Columna derecha: Flecha y Rol -->
+            <!-- Columna derecha: Flecha y Rol (H1 semántico con prefijo de marca accesible) -->
             <div class="hero-role-wrap">
                 <div class="hero-arrow" aria-hidden="true">↘</div>
-                <h2 class="hero-role">Freelance<br>Designer &amp; Developer</h2>
+                <h1 class="hero-role">
+                    <span class="sr-only"><?php echo esc_html($studio_name); ?> — </span>
+                    <?php echo esc_html($role_line1); ?>
+                    <?php if ($role_line2 !== '') : ?>
+                        <br><?php echo esc_html($role_line2); ?>
+                    <?php endif; ?>
+                </h1>
             </div>
 
             <!-- Retrato Central -->
             <div class="hero-portrait-wrapper">
                 <img
-                    src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/profile.png"
-                    alt="David Layana"
+                    src="<?php echo esc_url($portrait['url']); ?>"
+                    alt="<?php echo esc_attr($portrait['alt']); ?>"
+                    width="<?php echo esc_attr((string) $portrait['width']); ?>"
+                    height="<?php echo esc_attr((string) $portrait['height']); ?>"
+                    fetchpriority="high"
+                    decoding="async"
                     class="hero-portrait">
             </div>
         </div>
 
         <!-- Marquesina Tipográfica Gigante -->
-        <div class="hero-slider-wrap" aria-hidden="true">
-            <div class="hero-slider" id="heroSlider">
-                <p class="slider-text">David Layana — Web Studio — David Layana — Web Studio — </p>
-                <p class="slider-text">David Layana — Web Studio — David Layana — Web Studio — </p>
+        <?php if ($marquee_text !== '') : ?>
+            <div class="hero-slider-wrap" aria-hidden="true">
+                <div class="hero-slider" id="heroSlider">
+                    <p class="slider-text"><?php echo esc_html($marquee_text); ?></p>
+                    <p class="slider-text"><?php echo esc_html($marquee_text); ?></p>
+                </div>
             </div>
-        </div>
+        <?php endif; ?>
     </section>
 
     <!-- Showcase de Servicios y Proyectos -->
