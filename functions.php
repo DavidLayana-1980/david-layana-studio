@@ -134,7 +134,7 @@ function studio_asset_version(string $relative_path): string
         return (string) filemtime($full_path);
     }
     $theme = wp_get_theme();
-    return (string) ($theme->get('Version') ?: '4.2.1');
+    return (string) ($theme->get('Version') ?: '4.2.2');
 }
 
 // Enqueue de estilos y scripts (con cache-busting por filemtime)
@@ -164,6 +164,15 @@ add_action('wp_enqueue_scripts', static function (): void {
         ['studio-blog'],
         studio_asset_version('assets/css/pages.css')
     );
+
+    if (is_front_page() || is_post_type_archive('work') || is_tax('specialty')) {
+        wp_enqueue_style(
+            'studio-hover-preview',
+            get_template_directory_uri() . '/assets/css/hover-preview.css',
+            ['studio-pages'],
+            studio_asset_version('assets/css/hover-preview.css')
+        );
+    }
 
     if (is_singular('work')) {
         wp_enqueue_style(

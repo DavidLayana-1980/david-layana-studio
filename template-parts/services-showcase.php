@@ -87,12 +87,18 @@ $empty_cta_text  = (string) studio_get_option('services_empty_cta_text', 'Consul
                     <button
                         type="button"
                         id="<?php echo $trigger_id; ?>"
-                        class="service-link service-accordion-trigger<?php echo $specialty_thumb_url !== '' ? ' js-preview-trigger' : ''; ?>"
+                        class="service-link service-accordion-trigger js-preview-trigger"
                         aria-expanded="false"
                         aria-controls="<?php echo $panel_id; ?>"
                         <?php if ($specialty_thumb_url !== '') : ?>
                         data-preview-image="<?php echo esc_url($specialty_thumb_url); ?>"
                         data-preview-title="<?php echo esc_attr($spec['title']); ?>"
+                        <?php else : ?>
+                        data-preview-mode="card"
+                        data-preview-num="<?php echo esc_attr($spec['num']); ?>"
+                        data-preview-title="<?php echo esc_attr($spec['title']); ?>"
+                        data-preview-tech="<?php echo esc_attr($spec['tech']); ?>"
+                        data-preview-badge="Área activa"
                         <?php endif; ?>>
                         <div class="service-content-wrap">
                             <div class="service-title-wrap">
@@ -154,7 +160,7 @@ $empty_cta_text  = (string) studio_get_option('services_empty_cta_text', 'Consul
             <?php endforeach; ?>
         </div>
 
-        <!-- Modal Flotante Único (poblado bajo demanda solo en escritorio por assets/js/main.js) -->
+        <!-- Modal Flotante Único (poblado bajo demanda en escritorio por assets/js/main.js) -->
         <div class="modal-preview-wrapper" id="previewModal" aria-hidden="true">
             <div class="modal-preview-slider" id="previewSlider"></div>
         </div>

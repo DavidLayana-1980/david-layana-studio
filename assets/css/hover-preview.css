@@ -1,0 +1,89 @@
+/* ==========================================================================
+   HOVER PREVIEW MODAL — COMPATIBILIDAD HÍBRIDA ESCRITORIO + TARJETA EDITORIAL
+   ========================================================================== */
+
+/* En escritorio (>= 901px), habilitar siempre el modal incluso en laptops con pantalla táctil */
+@media (min-width: 901px) {
+  .modal-preview-wrapper {
+    display: block !important;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+}
+
+@media (max-width: 900px) {
+  .modal-preview-wrapper {
+    display: none !important;
+  }
+}
+
+/* Tarjeta editorial flotante para especialidades activas sin captura asignada aún */
+.modal-media-card {
+  width: 100%;
+  height: 100%;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(
+      circle at 85% 15%,
+      rgba(69, 92, 233, 0.28),
+      transparent 60%
+    ),
+    #141517;
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.modal-media-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-media-card-num {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.modal-media-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cfd8ff;
+  background: rgba(69, 92, 233, 0.22);
+  border: 1px solid rgba(69, 92, 233, 0.45);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.modal-media-card-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #455ce9;
+}
+
+.modal-media-card-title {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.18;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.modal-media-card-tech {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.68);
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}

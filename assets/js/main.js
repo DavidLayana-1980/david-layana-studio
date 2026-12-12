@@ -24,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const setMobileNavOpen = (isOpen, restoreFocus = true) => {
     if (!mobileOverlay || !mobileTrigger) return;
+
     mobileOverlay.classList.toggle("is-open", isOpen);
     mobileOverlay.setAttribute("aria-hidden", String(!isOpen));
     mobileOverlay.inert = !isOpen;
@@ -54,16 +55,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("keydown", (e) => {
       if (!mobileOverlay.classList.contains("is-open")) return;
+
       if (e.key === "Escape") {
         e.preventDefault();
         setMobileNavOpen(false);
         return;
       }
+
       if (e.key === "Tab") {
         const focusables = getFocusableInOverlay();
         if (!focusables.length) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
+
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
@@ -102,6 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const inferLabelFromLink = (link) => {
     const explicit = (link.getAttribute("data-transition-label") || "").trim();
     if (explicit) return explicit;
+
     try {
       const path = new URL(link.href, window.location.origin).pathname
         .replace(/\/+$/, "")
@@ -116,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {
       // fallback al texto del enlace
     }
+
     const text = (link.textContent || "").replace(/[↗←]/g, "").trim();
     return text.length > 26 ? `${text.slice(0, 26)}…` : text || "Studio";
   };
@@ -625,7 +631,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 9. Hover Preview Modal Unificado (solo escritorio con puntero fino)
+  // 9. Hover Preview Modal Unificado (escritorio + laptops híbridas táctiles + modo accesible)
   const previewController = initHoverPreviewModal();
 
   function isSafeImageUrl(rawUrl) {
@@ -641,57 +647,122 @@ document.addEventListener("DOMContentLoaded", () => {
   function initHoverPreviewModal() {
     const modal = document.getElementById("previewModal");
     const previewSlider = document.getElementById("previewSlider");
-    const hasHoverPointer = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    ).matches;
 
-    if (!modal || !previewSlider || !hasHoverPointer || prefersReducedMotion) {
+    if (!modal || !previewSlider) {
       return { rebuild: () => {}, hide: () => {} };
     }
 
-    const imageToSlideIdx = new Map();
+    const slideKeyToIdx = new Map();
     let isVisible = false;
+    let hasPosition = false;
+    let activeSlideIdx = -1;
+
+    function createEditorialCardSlide(trigger) {
+      const num = (trigger.getAttribute("data-preview-num") || "").trim();
+      const title = (trigger.getAttribute("data-preview-title") || "").trim();
+      const tech = (trigger.getAttribute("data-preview-tech") || "").trim();
+      const badge = (
+        trigger.getAttribute("data-preview-badge") || "Área activa"
+      ).trim();
+
+      const slide = document.createElement("div");
+      slide.className = "modal-media-item";
+
+      const card = document.createElement("div");
+      card.className = "modal-media-card";
+
+      const top = document.createElement("div");
+      top.className = "modal-media-card-top";
+
+      const numEl = document.createElement("span");
+      numEl.className = "modal-media-card-num";
+      numEl.textContent = num ? `Especialidad ${num}` : "Especialidad";
+
+      const badgeEl = document.createElement("span");
+      badgeEl.className = "modal-media-card-badge";
+      badgeEl.textContent = badge;
+
+      top.appendChild(numEl);
+      top.appendChild(badgeEl);
+
+      const titleEl = document.createElement("p");
+      titleEl.className = "modal-media-card-title";
+      titleEl.textContent = title || "Caso de estudio";
+
+      const techEl = document.createElement("p");
+      techEl.className = "modal-media-card-tech";
+      techEl.textContent = tech || "Casos de estudio en preparación";
+
+      card.appendChild(top);
+      card.appendChild(titleEl);
+      card.appendChild(techEl);
+      slide.appendChild(card);
+
+      return slide;
+    }
 
     function rebuild() {
       const triggers = Array.from(
         document.querySelectorAll(".js-preview-trigger"),
       ).filter((el) => el.style.display !== "none");
 
-      imageToSlideIdx.clear();
+      slideKeyToIdx.clear();
       previewSlider.textContent = "";
+      activeSlideIdx = -1;
 
       triggers.forEach((trigger) => {
         const imgUrl = (
           trigger.getAttribute("data-preview-image") || ""
         ).trim();
+        const mode = (trigger.getAttribute("data-preview-mode") || "").trim();
         const title = (trigger.getAttribute("data-preview-title") || "").trim();
 
-        if (!isSafeImageUrl(imgUrl)) {
-          trigger.dataset.syncedIdx = "-1";
+        if (isSafeImageUrl(imgUrl)) {
+          const key = `img:${imgUrl}`;
+          let slideIndex;
+
+          if (slideKeyToIdx.has(key)) {
+            slideIndex = slideKeyToIdx.get(key);
+          } else {
+            slideIndex = slideKeyToIdx.size;
+            slideKeyToIdx.set(key, slideIndex);
+
+            const slide = document.createElement("div");
+            slide.className = "modal-media-item";
+
+            const img = document.createElement("img");
+            img.src = imgUrl;
+            img.alt = title;
+            img.loading = "eager";
+            img.decoding = "async";
+            img.referrerPolicy = "no-referrer";
+
+            slide.appendChild(img);
+            previewSlider.appendChild(slide);
+          }
+
+          trigger.dataset.syncedIdx = String(slideIndex);
           return;
         }
 
-        let slideIndex;
-        if (imageToSlideIdx.has(imgUrl)) {
-          slideIndex = imageToSlideIdx.get(imgUrl);
-        } else {
-          slideIndex = imageToSlideIdx.size;
-          imageToSlideIdx.set(imgUrl, slideIndex);
+        if (mode === "card" && title !== "") {
+          const num = (trigger.getAttribute("data-preview-num") || "").trim();
+          const key = `card:${num}:${title}`;
+          let slideIndex;
 
-          const slide = document.createElement("div");
-          slide.className = "modal-media-item";
+          if (slideKeyToIdx.has(key)) {
+            slideIndex = slideKeyToIdx.get(key);
+          } else {
+            slideIndex = slideKeyToIdx.size;
+            slideKeyToIdx.set(key, slideIndex);
+            previewSlider.appendChild(createEditorialCardSlide(trigger));
+          }
 
-          const img = document.createElement("img");
-          img.src = imgUrl;
-          img.alt = title;
-          img.loading = "lazy";
-          img.decoding = "async";
-
-          slide.appendChild(img);
-          previewSlider.appendChild(slide);
+          trigger.dataset.syncedIdx = String(slideIndex);
+          return;
         }
 
-        trigger.dataset.syncedIdx = String(slideIndex);
+        trigger.dataset.syncedIdx = "-1";
       });
 
       if (useGsap) {
@@ -703,51 +774,83 @@ document.addEventListener("DOMContentLoaded", () => {
 
     rebuild();
 
+    const animateMotion = useGsap && !prefersReducedMotion;
     let setX = null;
     let setY = null;
+
     if (useGsap) {
-      gsap.set(modal, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
-      setX = gsap.quickTo(modal, "x", { duration: 0.5, ease: "power3.out" });
-      setY = gsap.quickTo(modal, "y", { duration: 0.5, ease: "power3.out" });
+      gsap.set(modal, {
+        xPercent: -50,
+        yPercent: -50,
+        scale: prefersReducedMotion ? 1 : 0,
+        opacity: 0,
+      });
+
+      if (animateMotion) {
+        setX = gsap.quickTo(modal, "x", { duration: 0.45, ease: "power3.out" });
+        setY = gsap.quickTo(modal, "y", { duration: 0.45, ease: "power3.out" });
+      }
     }
 
-    const moveModal = (clientX, clientY) => {
-      if (useGsap && setX && setY) {
-        setX(clientX);
-        setY(clientY);
+    const moveModal = (clientX, clientY, immediate = false) => {
+      if (useGsap) {
+        if (immediate || !animateMotion || !setX || !setY) {
+          gsap.set(modal, { x: clientX, y: clientY });
+        } else {
+          setX(clientX);
+          setY(clientY);
+        }
       } else {
         modal.style.transform = `translate3d(${clientX - 190}px, ${clientY - 125}px, 0)`;
       }
+      hasPosition = true;
     };
 
-    const showModalAt = (slideIdx) => {
-      if (slideIdx < 0 || imageToSlideIdx.size === 0) {
+    const showModalAt = (slideIdx, clientX, clientY) => {
+      if (
+        slideIdx < 0 ||
+        slideKeyToIdx.size === 0 ||
+        window.innerWidth <= 900
+      ) {
         hide();
         return;
       }
 
-      if (useGsap) {
-        gsap.to(previewSlider, {
-          yPercent: -(slideIdx * 100),
-          duration: 0.45,
-          ease: "power3.out",
-          overwrite: "auto",
-        });
+      if (!hasPosition || !isVisible) {
+        moveModal(clientX, clientY, true);
+      }
 
-        if (!isVisible) {
-          isVisible = true;
-          gsap.to(modal, {
-            scale: 1,
-            opacity: 1,
-            duration: 0.35,
+      if (slideIdx !== activeSlideIdx) {
+        activeSlideIdx = slideIdx;
+        if (animateMotion) {
+          gsap.to(previewSlider, {
+            yPercent: -(slideIdx * 100),
+            duration: 0.42,
             ease: "power3.out",
             overwrite: "auto",
           });
+        } else if (useGsap) {
+          gsap.set(previewSlider, { yPercent: -(slideIdx * 100) });
+        } else {
+          previewSlider.style.transform = `translate3d(0, -${slideIdx * 100}%, 0)`;
         }
-      } else {
-        previewSlider.style.transform = `translate3d(0, -${slideIdx * 100}%, 0)`;
-        modal.style.opacity = "1";
+      }
+
+      if (!isVisible) {
         isVisible = true;
+        if (animateMotion) {
+          gsap.to(modal, {
+            scale: 1,
+            opacity: 1,
+            duration: 0.32,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+        } else if (useGsap) {
+          gsap.set(modal, { scale: 1, opacity: 1 });
+        } else {
+          modal.style.opacity = "1";
+        }
       }
     };
 
@@ -755,21 +858,26 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!isVisible) return;
       isVisible = false;
 
-      if (useGsap) {
+      if (animateMotion) {
         gsap.to(modal, {
           scale: 0,
           opacity: 0,
-          duration: 0.28,
+          duration: 0.25,
           ease: "power3.in",
           overwrite: "auto",
         });
+      } else if (useGsap) {
+        gsap.set(modal, { opacity: 0 });
       } else {
         modal.style.opacity = "0";
       }
     };
 
-    window.addEventListener("mousemove", (e) => {
-      moveModal(e.clientX, e.clientY);
+    const handlePointerMove = (e) => {
+      if (e.pointerType === "touch" || window.innerWidth <= 900) {
+        hide();
+        return;
+      }
 
       if (!(e.target instanceof Element)) {
         hide();
@@ -780,15 +888,34 @@ document.addEventListener("DOMContentLoaded", () => {
       if (trigger && trigger.style.display !== "none") {
         const idx = parseInt(trigger.dataset.syncedIdx || "-1", 10);
         if (idx >= 0) {
-          showModalAt(idx);
+          showModalAt(idx, e.clientX, e.clientY);
+          moveModal(e.clientX, e.clientY, false);
           return;
         }
       }
 
       hide();
-    });
+    };
+
+    if ("PointerEvent" in window) {
+      window.addEventListener("pointermove", handlePointerMove, {
+        passive: true,
+      });
+      window.addEventListener(
+        "pointerdown",
+        (e) => {
+          if (e.pointerType === "touch") hide();
+        },
+        { passive: true },
+      );
+    } else {
+      window.addEventListener("mousemove", handlePointerMove, {
+        passive: true,
+      });
+    }
 
     document.addEventListener("mouseleave", hide);
+    window.addEventListener("blur", hide);
 
     return { rebuild, hide };
   }
