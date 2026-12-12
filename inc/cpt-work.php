@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 if (!defined('ABSPATH')) {
@@ -98,6 +97,7 @@ add_action('init', static function (): void {
                 }
             }
         }
+
         update_option('studio_seeded_specialties_v1', '1', false);
     }
 });
@@ -122,9 +122,241 @@ add_action('pre_get_posts', static function (\WP_Query $query): void {
 });
 
 /**
- * Helper: parsea '_work_gallery' (una URL o ID de adjunto por línea).
+ * Extensiones de imagen soportadas (JPG/JPEG, PNG, WebP, AVIF, GIF, etc.).
  *
- * @return array<int, array{id: int, url: string, alt: string}>
+ * @return string[]
+ */
+function studio_get_supported_image_extensions(): array
+{
+    return ['jpg', 'jpeg', 'jpe', 'png', 'webp', 'avif', 'gif', 'bmp', 'jfif'];
+}
+
+/**
+ * Verifica que un attachment de WordPress sea una imagen soportada y exista en disco.
+ */
+function studio_is_supported_image_attachment(int $attachment_id): bool
+{
+    if ($attachment_id <= 0) {
+        return false;
+    }
+
+    $mime = strtolower((string) get_post_mime_type($attachment_id));
+    $is_image_mime = wp_attachment_is_image($attachment_id)
+        || (bool) preg_match('#^image/(jpeg|jpg|png|webp|avif|gif|bmp)$#', $mime);
+
+    if (!$is_image_mime) {
+        return false;
+    }
+
+    $attached_file = get_attached_file($attachment_id);
+    if (is_string($attached_file) && $attached_file !== '' && !file_exists($attached_file)) {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Intenta resolver una URL local de wp-content/uploads a su ID de adjunto.
+ */
+function studio_resolve_local_attachment_id(string $url): int
+{
+    $attachment_id = attachment_url_to_postid($url);
+    if ($attachment_id > 0) {
+        return $attachment_id;
+    }
+
+    // Reintentar quitando sufijos de tamaño (-1400x797) o -scaled
+    $unresized = preg_replace('/-(?:\d+x\d+|scaled)(?=\.[a-zA-Z0-9]+(?:$|\?))/', '', $url);
+    if (is_string($unresized) && $unresized !== '' && $unresized !== $url) {
+        $attachment_id = attachment_url_to_postid($unresized);
+        if ($attachment_id > 0) {
+            return $attachment_id;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * Normaliza y valida una URL de imagen de galería:
+ * - Convierte enlaces de visor web de Google Drive y Dropbox a URLs directas de imagen.
+ * - Admite JPG/JPEG, PNG, WebP, AVIF, GIF y CDNs de imagen conocidos.
+ * - Verifica existencia física para archivos locales bajo wp-content/uploads.
+ *
+ * @return array{id: int, url: string, alt: string, is_external: bool}|null
+ */
+function studio_resolve_gallery_entry(string $raw_entry): ?array
+{
+    $entry = trim($raw_entry);
+    if ($entry === '') {
+        return null;
+    }
+
+    // 1. Entrada por ID numérico de la Biblioteca de Medios
+    if (ctype_digit($entry)) {
+        $attachment_id = (int) $entry;
+        if (!studio_is_supported_image_attachment($attachment_id)) {
+            return null;
+        }
+
+        $attachment_url = wp_get_attachment_image_url($attachment_id, 'full');
+        if (!$attachment_url) {
+            $attachment_url = wp_get_attachment_url($attachment_id);
+        }
+
+        if (!is_string($attachment_url) || $attachment_url === '') {
+            return null;
+        }
+
+        $alt = trim((string) get_post_meta($attachment_id, '_wp_attachment_image_alt', true));
+
+        return [
+            'id'          => $attachment_id,
+            'url'         => esc_url_raw($attachment_url),
+            'alt'         => $alt,
+            'is_external' => false,
+        ];
+    }
+
+    // 2. Soportar rutas relativas locales (ej. /wp-content/uploads/...)
+    if (strpos($entry, '/') === 0 && strpos($entry, '//') !== 0) {
+        $entry = home_url($entry);
+    }
+
+    $clean_url = studio_sanitize_http_url($entry);
+    if ($clean_url === '') {
+        return null;
+    }
+
+    // 3. Si es una URL de la Biblioteca de Medios de este WordPress, resolver a attachment_id
+    $local_attachment_id = studio_resolve_local_attachment_id($clean_url);
+    if ($local_attachment_id > 0 && studio_is_supported_image_attachment($local_attachment_id)) {
+        $attachment_url = wp_get_attachment_image_url($local_attachment_id, 'full');
+        if (!$attachment_url) {
+            $attachment_url = wp_get_attachment_url($local_attachment_id);
+        }
+
+        if (is_string($attachment_url) && $attachment_url !== '') {
+            $alt = trim((string) get_post_meta($local_attachment_id, '_wp_attachment_image_alt', true));
+            return [
+                'id'          => $local_attachment_id,
+                'url'         => esc_url_raw($attachment_url),
+                'alt'         => $alt,
+                'is_external' => false,
+            ];
+        }
+    }
+
+    $parts = wp_parse_url($clean_url);
+    if (!is_array($parts) || empty($parts['host'])) {
+        return null;
+    }
+
+    $host  = strtolower((string) $parts['host']);
+    $path  = (string) ($parts['path'] ?? '');
+    $query = [];
+    if (!empty($parts['query'])) {
+        parse_str((string) $parts['query'], $query);
+    }
+
+    // 4. Normalización automática de enlaces de Google Drive a imagen directa
+    if ($host === 'drive.google.com' || $host === 'docs.google.com') {
+        $file_id = '';
+        if (preg_match('#/file/d/([a-zA-Z0-9_-]{10,})#', $path, $matches)) {
+            $file_id = $matches[1];
+        } elseif (!empty($query['id']) && is_string($query['id']) && preg_match('/^[a-zA-Z0-9_-]{10,}$/', $query['id'])) {
+            $file_id = $query['id'];
+        }
+
+        if ($file_id === '') {
+            return null;
+        }
+
+        return [
+            'id'          => 0,
+            'url'         => 'https://lh3.googleusercontent.com/d/' . rawurlencode($file_id) . '=w1600',
+            'alt'         => '',
+            'is_external' => true,
+        ];
+    }
+
+    // Endpoint directo de Google User Content (ya normalizado)
+    if ($host === 'lh3.googleusercontent.com' && preg_match('#^/d/[a-zA-Z0-9_-]{10,}#', $path)) {
+        return [
+            'id'          => 0,
+            'url'         => $clean_url,
+            'alt'         => '',
+            'is_external' => true,
+        ];
+    }
+
+    // 5. Normalización automática de enlaces compartidos de Dropbox (?dl=0 -> ?raw=1)
+    if ($host === 'dropbox.com' || $host === 'www.dropbox.com') {
+        $clean_url = (string) add_query_arg('raw', '1', remove_query_arg('dl', $clean_url));
+    }
+
+    $ext            = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
+    $supported_exts = studio_get_supported_image_extensions();
+
+    // 6. Validar archivos locales dentro de wp-content/uploads (existencia real en disco)
+    $uploads  = wp_get_upload_dir();
+    $base_url = isset($uploads['baseurl']) ? rtrim((string) $uploads['baseurl'], '/') : '';
+    $base_dir = isset($uploads['basedir']) ? rtrim((string) $uploads['basedir'], '/') : '';
+
+    if ($base_url !== '' && $base_dir !== '' && strpos($clean_url, $base_url . '/') === 0) {
+        if (!in_array($ext, $supported_exts, true)) {
+            return null;
+        }
+
+        $relative_path = rawurldecode(substr((string) wp_parse_url($clean_url, PHP_URL_PATH), strlen((string) wp_parse_url($base_url, PHP_URL_PATH))));
+        $real_base     = realpath($base_dir);
+        $real_file     = realpath($base_dir . '/' . ltrim($relative_path, '/'));
+
+        if ($real_base === false || $real_file === false || strpos($real_file, $real_base) !== 0 || !is_file($real_file)) {
+            return null;
+        }
+
+        return [
+            'id'          => 0,
+            'url'         => $clean_url,
+            'alt'         => '',
+            'is_external' => false,
+        ];
+    }
+
+    // 7. Validar URLs externas por extensión de imagen o CDN de imágenes conocido
+    $cdn_hosts = [
+        'images.unsplash.com',
+        'imagedelivery.net',
+        'res.cloudinary.com',
+        'dl.dropboxusercontent.com',
+    ];
+
+    $is_valid_ext = in_array($ext, $supported_exts, true);
+    $is_image_cdn = in_array($host, $cdn_hosts, true);
+
+    if (!$is_valid_ext && !$is_image_cdn) {
+        return null;
+    }
+
+    $site_host   = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+    $is_external = ($site_host === '' || $host !== $site_host);
+
+    return [
+        'id'          => 0,
+        'url'         => $clean_url,
+        'alt'         => '',
+        'is_external' => $is_external,
+    ];
+}
+
+/**
+ * Helper: parsea '_work_gallery' (una URL o ID de adjunto por línea).
+ * Admite IDs de Medios, URLs locales/externas (JPG, JPEG, PNG, WebP, AVIF, GIF)
+ * y enlaces públicos de Google Drive o Dropbox.
+ *
+ * @return array<int, array{id: int, url: string, alt: string, is_external: bool}>
  */
 function studio_get_work_gallery_items(int $post_id): array
 {
@@ -135,6 +367,34 @@ function studio_get_work_gallery_items(int $post_id): array
 
     $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
     $items = [];
+    $seen  = [];
+
+    foreach ($lines as $line) {
+        $resolved = studio_resolve_gallery_entry($line);
+        if ($resolved === null) {
+            continue;
+        }
+
+        $dedupe_key = $resolved['id'] > 0 ? ('id:' . $resolved['id']) : ('url:' . $resolved['url']);
+        if (isset($seen[$dedupe_key])) {
+            continue;
+        }
+
+        $seen[$dedupe_key] = true;
+        $items[]           = $resolved;
+    }
+
+    return $items;
+}
+
+/**
+ * Normaliza el contenido crudo de '_work_gallery' antes de guardarlo en base de datos,
+ * preservando IDs de medios y convirtiendo enlaces de visor web (Google Drive / Dropbox).
+ */
+function studio_sanitize_work_gallery_meta(string $raw): string
+{
+    $lines      = preg_split('/\r\n|\r|\n/', $raw) ?: [];
+    $normalized = [];
 
     foreach ($lines as $line) {
         $entry = trim($line);
@@ -143,33 +403,24 @@ function studio_get_work_gallery_items(int $post_id): array
         }
 
         if (ctype_digit($entry)) {
-            $attachment_id  = (int) $entry;
-            $attachment_url = wp_get_attachment_image_url($attachment_id, 'large');
-            if (!$attachment_url) {
-                $attachment_url = wp_get_attachment_url($attachment_id);
-            }
-            if (is_string($attachment_url) && $attachment_url !== '') {
-                $alt     = trim((string) get_post_meta($attachment_id, '_wp_attachment_image_alt', true));
-                $items[] = [
-                    'id'  => $attachment_id,
-                    'url' => esc_url_raw($attachment_url),
-                    'alt' => $alt,
-                ];
-            }
+            $normalized[] = $entry;
             continue;
         }
 
-        $clean_url = studio_sanitize_http_url($entry);
-        if ($clean_url !== '') {
-            $items[] = [
-                'id'  => 0,
-                'url' => $clean_url,
-                'alt' => '',
-            ];
+        $resolved = studio_resolve_gallery_entry($entry);
+        if ($resolved !== null) {
+            $normalized[] = $resolved['id'] > 0 ? (string) $resolved['id'] : $resolved['url'];
+            continue;
+        }
+
+        // Si es una URL http/https personalizada, mantenerla sanitizada para no perder datos al editar
+        $fallback_url = studio_sanitize_http_url($entry);
+        if ($fallback_url !== '') {
+            $normalized[] = $fallback_url;
         }
     }
 
-    return $items;
+    return implode("\n", array_values(array_unique($normalized)));
 }
 
 /**
@@ -242,7 +493,6 @@ add_action('specialty_add_form_fields', static function (): void {
 
 add_action('specialty_edit_form_fields', static function (\WP_Term $term): void {
     wp_nonce_field('studio_save_specialty_meta', 'studio_specialty_nonce');
-
     $number     = (string) get_term_meta($term->term_id, '_specialty_number', true);
     $order      = (string) get_term_meta($term->term_id, '_specialty_order', true);
     $tech       = (string) get_term_meta($term->term_id, '_specialty_tech', true);
@@ -362,7 +612,7 @@ function studio_render_work_metabox(\WP_Post $post): void
         .studio-meta-divider { grid-column: 1 / -1; border: 0; border-top: 1px solid #dcdcde; margin: 8px 0; }
         .studio-gallery-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .studio-gallery-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-        .studio-gallery-thumbs img { width: 88px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #c3c4c7; }
+        .studio-gallery-thumbs img { width: 96px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #c3c4c7; background: #141414; }
     </style>
 
     <div class="studio-meta-tip">
@@ -409,10 +659,14 @@ function studio_render_work_metabox(\WP_Post $post): void
                     Vaciar galería
                 </button>
             </div>
-            <textarea id="work_gallery" name="work_gallery" rows="4" placeholder="IDs de medios o URLs, uno por línea"><?php echo esc_textarea($gallery); ?></textarea>
+            <textarea id="work_gallery" name="work_gallery" rows="5" placeholder="IDs de medios o URLs (JPG, PNG, WebP, AVIF, GIF o enlaces públicos de Google Drive/Dropbox), uno por línea"><?php echo esc_textarea($gallery); ?></textarea>
+            <span class="description">Recomendado: usar la Biblioteca de Medios de WordPress (formatos JPG, PNG, WebP, AVIF, GIF). Los enlaces públicos de Google Drive y Dropbox se convierten automáticamente a imagen directa.</span>
             <div class="studio-gallery-thumbs" id="studioGalleryThumbs">
                 <?php foreach (studio_get_work_gallery_items($post->ID) as $g_item) : ?>
-                    <img src="<?php echo esc_url($g_item['url']); ?>" alt="<?php echo esc_attr($g_item['alt'] ?: $post->post_title); ?>">
+                    <img
+                        src="<?php echo esc_url($g_item['url']); ?>"
+                        alt="<?php echo esc_attr($g_item['alt'] ?: $post->post_title); ?>"
+                        <?php echo $g_item['is_external'] ? 'referrerpolicy="no-referrer"' : ''; ?>>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -470,7 +724,7 @@ add_action('save_post_work', static function (int $post_id): void {
         '_work_live_url'        => 'studio_sanitize_http_url',
         '_work_live_label'      => 'sanitize_text_field',
         '_work_challenge'       => 'sanitize_textarea_field',
-        '_work_gallery'         => 'sanitize_textarea_field',
+        '_work_gallery'         => 'studio_sanitize_work_gallery_meta',
         '_work_seo_title'       => 'sanitize_text_field',
         '_work_seo_description' => 'sanitize_textarea_field',
     ];
@@ -512,7 +766,7 @@ add_action('manage_work_posts_custom_column', static function (string $column, i
     if ($column === 'work_thumb') {
         $url = studio_get_work_preview_image($post_id);
         if ($url !== '') {
-            echo '<img src="' . esc_url($url) . '" alt="" style="width:56px;height:38px;object-fit:cover;border-radius:4px;">';
+            echo '<img src="' . esc_url($url) . '" alt="" referrerpolicy="no-referrer" style="width:56px;height:38px;object-fit:cover;border-radius:4px;">';
         } else {
             echo '<span style="color:#8c8f94;">—</span>';
         }

@@ -1,9 +1,7 @@
 <?php
-
 /**
  * Caso de Estudio Individual (/work/<slug>/) — custom-studio
  */
-
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -17,6 +15,7 @@ $work_url    = get_post_type_archive_link('work') ?: home_url('/work/');
 if (have_posts()) :
     while (have_posts()) :
         the_post();
+
         $post_id       = (int) get_the_ID();
         $client        = (string) (get_post_meta($post_id, '_work_client', true) ?: get_the_title());
         $role          = (string) (get_post_meta($post_id, '_work_role', true) ?: 'Design & Development');
@@ -66,15 +65,16 @@ if (have_posts()) :
                     </div>
                 </header>
 
-                <!-- Imagen Destacada Principal (con srcset responsivo y fetchpriority=high) -->
+                <!-- Imagen Destacada Principal (proporción panorámica íntegra, sin recorte) -->
                 <?php if ($thumb_id > 0) : ?>
                     <figure class="work-featured-hero">
                         <?php
-                        echo wp_get_attachment_image($thumb_id, 'work-hero', false, [
+                        echo wp_get_attachment_image($thumb_id, 'full', false, [
                             'alt'           => get_the_title(),
                             'fetchpriority' => 'high',
                             'decoding'      => 'async',
                             'loading'       => 'eager',
+                            'sizes'         => '(max-width: 1120px) 100vw, 1120px',
                         ]);
                         ?>
                     </figure>
@@ -110,10 +110,11 @@ if (have_posts()) :
                             <figure class="work-grid-item">
                                 <?php if ($item['id'] > 0) : ?>
                                     <?php
-                                    echo wp_get_attachment_image($item['id'], 'large', false, [
+                                    echo wp_get_attachment_image($item['id'], 'full', false, [
                                         'alt'      => $alt_text,
                                         'loading'  => 'lazy',
                                         'decoding' => 'async',
+                                        'sizes'    => '(max-width: 768px) 100vw, 548px',
                                     ]);
                                     ?>
                                 <?php else : ?>
@@ -121,7 +122,8 @@ if (have_posts()) :
                                         src="<?php echo esc_url($item['url']); ?>"
                                         alt="<?php echo esc_attr($alt_text); ?>"
                                         loading="lazy"
-                                        decoding="async">
+                                        decoding="async"
+                                        <?php echo !empty($item['is_external']) ? 'referrerpolicy="no-referrer"' : ''; ?>>
                                 <?php endif; ?>
                             </figure>
                         <?php endforeach; ?>

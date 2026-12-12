@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 if (!defined('ABSPATH')) {
@@ -27,8 +26,21 @@ add_action('after_setup_theme', static function (): void {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
     add_theme_support('html5', ['search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script']);
-    add_image_size('work-hero', 1400, 800, true);
+
+    // Escalado proporcional sin recorte duro para preservar capturas panorámicas completas
+    add_image_size('work-hero', 1920, 0, false);
     add_image_size('work-preview', 760, 500, true);
+});
+
+// Asegurar soporte explícito para todos los formatos de imagen modernos y clásicos
+add_filter('upload_mimes', static function (array $mimes): array {
+    $mimes['jpg|jpeg|jpe'] = 'image/jpeg';
+    $mimes['png']          = 'image/png';
+    $mimes['gif']          = 'image/gif';
+    $mimes['webp']         = 'image/webp';
+    $mimes['avif']         = 'image/avif';
+
+    return $mimes;
 });
 
 // Clases deterministas en <body>
@@ -122,7 +134,7 @@ function studio_asset_version(string $relative_path): string
         return (string) filemtime($full_path);
     }
     $theme = wp_get_theme();
-    return (string) ($theme->get('Version') ?: '4.2.0');
+    return (string) ($theme->get('Version') ?: '4.2.1');
 }
 
 // Enqueue de estilos y scripts (con cache-busting por filemtime)
@@ -152,6 +164,15 @@ add_action('wp_enqueue_scripts', static function (): void {
         ['studio-blog'],
         studio_asset_version('assets/css/pages.css')
     );
+
+    if (is_singular('work')) {
+        wp_enqueue_style(
+            'studio-work-single',
+            get_template_directory_uri() . '/assets/css/work-single.css',
+            ['studio-pages'],
+            studio_asset_version('assets/css/work-single.css')
+        );
+    }
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js', [], '3.12.5', true);
     wp_enqueue_script('gsap-scrolltrigger', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js', ['gsap'], '3.12.5', true);
