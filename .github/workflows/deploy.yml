@@ -3,6 +3,7 @@ name: Deploy Custom Studio Theme
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -18,6 +19,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /domains/davidlayana.com/public_html/studio/wp-content/themes/custom-studio/
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**

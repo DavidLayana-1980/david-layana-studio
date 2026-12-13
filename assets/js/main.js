@@ -400,7 +400,167 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 4. Reloj local del estudio en Contact (usa la zona horaria configurada en WordPress, sin APIs externas)
+  // 4. Localizador geográfico en vivo (Ciudad + País con respaldo multi-proveedor) y reloj local
+  initGeoLocation();
+
+  function initGeoLocation() {
+    const locationEl = document.getElementById("userLocation");
+    const inlineLocations = Array.from(
+      document.querySelectorAll("[data-live-location-inline]"),
+    );
+
+    if (!locationEl && !inlineLocations.length) {
+      return;
+    }
+
+    const GEO_CACHE_KEY = "studio_geo_cache_v2";
+    const GEO_CACHE_TTL_MS = 30 * 60 * 1000;
+
+    const applyLocation = (cityRaw, countryRaw) => {
+      const city = typeof cityRaw === "string" ? cityRaw.trim() : "";
+      const country = typeof countryRaw === "string" ? countryRaw.trim() : "";
+      if (!city && !country) return;
+
+      const showBoth =
+        city !== "" &&
+        country !== "" &&
+        city.toLowerCase() !== country.toLowerCase();
+
+      if (locationEl) {
+        const prefix = (locationEl.dataset.locationPrefix || "Located").trim();
+        locationEl.textContent = "";
+        locationEl.appendChild(document.createTextNode(prefix));
+        locationEl.appendChild(document.createElement("br"));
+
+        if (showBoth) {
+          locationEl.appendChild(document.createTextNode(`in ${city},`));
+          locationEl.appendChild(document.createElement("br"));
+          locationEl.appendChild(document.createTextNode(country));
+        } else {
+          locationEl.appendChild(
+            document.createTextNode(`in ${country || city}`),
+          );
+        }
+      }
+
+      const inlineText = showBoth ? `${city}, ${country}` : country || city;
+      inlineLocations.forEach((el) => {
+        el.textContent = inlineText;
+      });
+    };
+
+    try {
+      const cachedRaw = sessionStorage.getItem(GEO_CACHE_KEY);
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        const isFresh =
+          parsed &&
+          typeof parsed.ts === "number" &&
+          Date.now() - parsed.ts < GEO_CACHE_TTL_MS;
+        if (isFresh && parsed.city && parsed.country) {
+          applyLocation(parsed.city, parsed.country);
+          return;
+        }
+      }
+    } catch {
+      // continuar con detección en vivo
+    }
+
+    const fetchWithTimeout = async (url, timeoutMs = 4000) => {
+      const controller =
+        typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller
+        ? window.setTimeout(() => controller.abort(), timeoutMs)
+        : 0;
+
+      try {
+        const response = await fetch(url, {
+          headers: { Accept: "application/json" },
+          signal: controller ? controller.signal : undefined,
+        });
+        if (!response.ok) return null;
+        return await response.json();
+      } catch {
+        return null;
+      } finally {
+        if (timer) window.clearTimeout(timer);
+      }
+    };
+
+    const providers = [
+      {
+        url: "https://ipwho.is/",
+        parse: (data) => {
+          if (!data || data.success === false) return null;
+          return {
+            city: typeof data.city === "string" ? data.city.trim() : "",
+            country:
+              typeof data.country === "string" ? data.country.trim() : "",
+          };
+        },
+      },
+      {
+        url: "https://get.geojs.io/v1/ip/geo.json",
+        parse: (data) => {
+          if (!data) return null;
+          return {
+            city: typeof data.city === "string" ? data.city.trim() : "",
+            country:
+              typeof data.country === "string" ? data.country.trim() : "",
+          };
+        },
+      },
+      {
+        url: "https://ipapi.co/json/",
+        parse: (data) => {
+          if (!data || data.error) return null;
+          return {
+            city: typeof data.city === "string" ? data.city.trim() : "",
+            country:
+              typeof data.country_name === "string"
+                ? data.country_name.trim()
+                : "",
+          };
+        },
+      },
+    ];
+
+    (async () => {
+      let fallbackCountry = "";
+
+      for (const provider of providers) {
+        const json = await fetchWithTimeout(provider.url);
+        const result = provider.parse(json);
+        if (!result) continue;
+
+        if (result.city && result.country) {
+          applyLocation(result.city, result.country);
+          try {
+            sessionStorage.setItem(
+              GEO_CACHE_KEY,
+              JSON.stringify({
+                city: result.city,
+                country: result.country,
+                ts: Date.now(),
+              }),
+            );
+          } catch {
+            // ignorar en navegación privada estricta
+          }
+          return;
+        }
+
+        if (!fallbackCountry && result.country) {
+          fallbackCountry = result.country;
+        }
+      }
+
+      if (fallbackCountry) {
+        applyLocation("", fallbackCountry);
+      }
+    })();
+  }
+
   const localTimeEl = document.getElementById("contactLocalTime");
   if (localTimeEl) {
     const studioTz =
@@ -654,8 +814,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const slideKeyToIdx = new Map();
     let isVisible = false;
-    let hasPosition = false;
     let activeSlideIdx = -1;
+    let lastClientX = -1;
+    let lastClientY = -1;
 
     function createEditorialCardSlide(trigger) {
       const num = (trigger.getAttribute("data-preview-num") || "").trim();
@@ -792,18 +953,22 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    const moveModal = (clientX, clientY, immediate = false) => {
+    const moveModal = (clientX, clientY, snap = false) => {
       if (useGsap) {
-        if (immediate || !animateMotion || !setX || !setY) {
-          gsap.set(modal, { x: clientX, y: clientY });
+        if (animateMotion && setX && setY) {
+          if (snap) {
+            setX(clientX, clientX);
+            setY(clientY, clientY);
+          } else {
+            setX(clientX);
+            setY(clientY);
+          }
         } else {
-          setX(clientX);
-          setY(clientY);
+          gsap.set(modal, { x: clientX, y: clientY });
         }
       } else {
         modal.style.transform = `translate3d(${clientX - 190}px, ${clientY - 125}px, 0)`;
       }
-      hasPosition = true;
     };
 
     const showModalAt = (slideIdx, clientX, clientY) => {
@@ -816,13 +981,12 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (!hasPosition || !isVisible) {
-        moveModal(clientX, clientY, true);
-      }
+      const wasHidden = !isVisible;
+      moveModal(clientX, clientY, wasHidden);
 
       if (slideIdx !== activeSlideIdx) {
         activeSlideIdx = slideIdx;
-        if (animateMotion) {
+        if (animateMotion && !wasHidden) {
           gsap.to(previewSlider, {
             yPercent: -(slideIdx * 100),
             duration: 0.42,
@@ -836,7 +1000,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      if (!isVisible) {
+      if (wasHidden) {
         isVisible = true;
         if (animateMotion) {
           gsap.to(modal, {
@@ -873,28 +1037,33 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    const handlePointerMove = (e) => {
-      if (e.pointerType === "touch" || window.innerWidth <= 900) {
+    const evaluateTarget = (targetEl, clientX, clientY) => {
+      if (!(targetEl instanceof Element) || window.innerWidth <= 900) {
         hide();
         return;
       }
 
-      if (!(e.target instanceof Element)) {
-        hide();
-        return;
-      }
-
-      const trigger = e.target.closest(".js-preview-trigger");
+      const trigger = targetEl.closest(".js-preview-trigger");
       if (trigger && trigger.style.display !== "none") {
         const idx = parseInt(trigger.dataset.syncedIdx || "-1", 10);
         if (idx >= 0) {
-          showModalAt(idx, e.clientX, e.clientY);
-          moveModal(e.clientX, e.clientY, false);
+          showModalAt(idx, clientX, clientY);
           return;
         }
       }
 
       hide();
+    };
+
+    const handlePointerMove = (e) => {
+      if (e.pointerType === "touch") {
+        hide();
+        return;
+      }
+
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      evaluateTarget(e.target, e.clientX, e.clientY);
     };
 
     if ("PointerEvent" in window) {
@@ -913,6 +1082,16 @@ document.addEventListener("DOMContentLoaded", () => {
         passive: true,
       });
     }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!isVisible || lastClientX < 0 || lastClientY < 0) return;
+        const underCursor = document.elementFromPoint(lastClientX, lastClientY);
+        evaluateTarget(underCursor, lastClientX, lastClientY);
+      },
+      { passive: true },
+    );
 
     document.addEventListener("mouseleave", hide);
     window.addEventListener("blur", hide);
